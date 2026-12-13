@@ -15,7 +15,7 @@ export async function verifyAndSignFiles(
   files: StoredFile[]
 ): Promise<{ ok: true; files: RecapFile[] } | { ok: false; status: number; error: string }> {
   if (files.length === 0 || !applicationId) return { ok: true, files: [] };
-  const bucket = supabaseAdmin.storage.from(APPLY_BUCKET);
+  const bucket = supabaseAdmin().storage.from(APPLY_BUCKET);
 
   const { data: listed, error: listError } = await bucket.list(applicationId, { limit: 100 });
   if (listError) {

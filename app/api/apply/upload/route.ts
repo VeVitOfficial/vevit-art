@@ -43,7 +43,7 @@ export async function POST(request: Request) {
   }
 
   const applicationId = crypto.randomUUID();
-  const bucket = supabaseAdmin.storage.from(APPLY_BUCKET);
+  const bucket = supabaseAdmin().storage.from(APPLY_BUCKET);
 
   // Názvy souborů v úložišti skládáme sami (bez jména od uživatele).
   let workIndex = 0;
