@@ -106,7 +106,11 @@ export function safeNext(raw: string | null | undefined, fallback = "/stat-se-um
   if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) return fallback;
   try {
     const u = new URL(raw, "https://vevit.art");
-    return u.origin === "https://vevit.art" ? `${u.pathname}${u.search}` : fallback;
+    if (u.origin !== "https://vevit.art") return fallback;
+    // Kontrola až po normalizaci: z „/.//evil.com“ udělá URL cestu „//evil.com“,
+    // kterou by prohlížeč v Location bral jako adresu cizího webu.
+    if (u.pathname.startsWith("//") || u.pathname.includes("\\")) return fallback;
+    return `${u.pathname}${u.search}`;
   } catch {
     return fallback;
   }
