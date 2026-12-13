@@ -16,9 +16,9 @@ export function NoArtistsYet() {
   return (
     <div className="notice fade-in">
       <h2>Staň se naším prvním umělcem</h2>
-      <p>Buďte první, kdo se připojí k VeVit Art. Společně vytvoříme prostor, kde umění roste.</p>
-      <a href="/#contact" className="btn">
-        Přihlásit se zde <Arrow />
+      <p>Buďte první, kdo se připojí k VeVit Art. Vyplňte přihlášku a společně vytvoříme prostor, kde umění roste.</p>
+      <a href="/stat-se-umelcem" className="btn">
+        Stát se umělcem <Arrow />
       </a>
     </div>
   );

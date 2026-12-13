@@ -8,12 +8,13 @@ const NAV_ITEMS = [
   { href: "/", label: "Domů" },
   { href: "/list", label: "Umělci" },
   { href: "/#about", label: "O nás" },
-  { href: "/#contact", label: "Zapojit se" },
+  { href: "/#contact", label: "Spolupráce" },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const cta = { href: "/stat-se-umelcem", label: "Stát se umělcem" };
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -57,6 +58,9 @@ export default function Navbar() {
             ))}
           </ul>
         </nav>
+        <a href={cta.href} className="btn nav-cta" aria-current={pathname === cta.href ? "page" : undefined}>
+          {cta.label}
+        </a>
         <ThemeToggle />
         <button
           ref={toggleRef}
@@ -89,6 +93,9 @@ export default function Navbar() {
               {item.label}
             </a>
           ))}
+          <a href={cta.href} className="menu-cta" tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>
+            {cta.label}
+          </a>
         </nav>
       </div>
     </header>
