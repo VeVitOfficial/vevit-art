@@ -1,0 +1,115 @@
+import "server-only";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { cookies } from "next/headers";
+
+/**
+ * Přihlášení VeVit účtem (vevit.cz) přes jednorázový podepsaný ticket, stejně jako VeVit Games.
+ *
+ * 1. /api/auth/sso/start uloží do cookie náhodný state (+ kam se vrátit) a pošle prohlížeč
+ *    na vevit.cz/account/api/art-sso?state=…
+ * 2. vevit.cz přihlášenému vydá ticket base64url(JSON).HMAC(ART_SSO_SECRET), platný 60 s.
+ * 3. /api/auth/sso ticket ověří (podpis, platnost, state z cookie, jednorázovost) a nastaví
+ *    vlastní session cookie podepsanou ART_SESSION_SECRET.
+ */
+
+export const SESSION_COOKIE = "__Host-vvart";
+export const STATE_COOKIE = "__Host-vvart-sso";
+export const SESSION_TTL_S = 7 * 24 * 60 * 60;
+export const STATE_TTL_S = 10 * 60;
+export const SSO_TTL_MS = 60_000;
+export const STATE_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
+
+export type SessionUser = { uid: string; nick: string; email: string; name: string };
+type SessionPayload = SessionUser & { exp: number };
+export type SsoClaims = SessionUser & { exp: number; n: string; s: string };
+
+function secret(name: "ART_SSO_SECRET" | "ART_SESSION_SECRET"): string {
+  const value = process.env[name]?.trim() ?? "";
+  if (value.length < 32) throw new Error(`${name} chybí nebo je kratší než 32 znaků`);
+  return value;
+}
+
+export function isSsoConfigured(): boolean {
+  return (process.env.ART_SSO_SECRET?.trim().length ?? 0) >= 32 && (process.env.ART_SESSION_SECRET?.trim().length ?? 0) >= 32;
+}
+
+const hmac = (body: string, key: string) => createHmac("sha256", key).update(body).digest("base64url");
+
+function verifySigned(token: string, key: string): string | null {
+  const dot = token.indexOf(".");
+  if (dot < 1 || token.length > 4096) return null;
+  const body = token.slice(0, dot);
+  const given = Buffer.from(token.slice(dot + 1));
+  const expected = Buffer.from(hmac(body, key));
+  if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
+  try {
+    return Buffer.from(body, "base64url").toString("utf8");
+  } catch {
+    return null;
+  }
+}
+
+const isStr = (v: unknown, max: number): v is string => typeof v === "string" && v.length <= max;
+
+export type TicketResult = { ok: true; claims: SsoClaims } | { ok: false; reason: "tvar" | "podpis" | "vyprsel" };
+
+export function verifyTicket(ticket: string, now = Date.now()): TicketResult {
+  const json = verifySigned(ticket, secret("ART_SSO_SECRET"));
+  if (json == null) return { ok: false, reason: "podpis" };
+  let c: SsoClaims;
+  try {
+    c = JSON.parse(json) as SsoClaims;
+  } catch {
+    return { ok: false, reason: "tvar" };
+  }
+  if (
+    !isStr(c.uid, 64) || !/^[0-9a-zA-Z-]{8,64}$/.test(c.uid) ||
+    !isStr(c.nick, 120) || !isStr(c.email, 320) || !isStr(c.name, 200) ||
+    !isStr(c.n, 64) || !isStr(c.s, 64) || typeof c.exp !== "number"
+  ) {
+    return { ok: false, reason: "tvar" };
+  }
+  // Ticket z budoucnosti delší než TTL je podezřelý stejně jako prošlý.
+  if (c.exp < now || c.exp > now + SSO_TTL_MS) return { ok: false, reason: "vyprsel" };
+  return { ok: true, claims: c };
+}
+
+export function createSessionToken(user: SessionUser, now = Date.now()): string {
+  const payload: SessionPayload = { ...user, exp: now + SESSION_TTL_S * 1000 };
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  return `${body}.${hmac(body, secret("ART_SESSION_SECRET"))}`;
+}
+
+function readSessionToken(token: string | undefined, now = Date.now()): SessionUser | null {
+  if (!token || !isSsoConfigured()) return null;
+  const json = verifySigned(token, secret("ART_SESSION_SECRET"));
+  if (json == null) return null;
+  try {
+    const p = JSON.parse(json) as SessionPayload;
+    if (typeof p.exp !== "number" || p.exp < now || !isStr(p.uid, 64)) return null;
+    return { uid: p.uid, nick: p.nick ?? "", email: p.email ?? "", name: p.name ?? "" };
+  } catch {
+    return null;
+  }
+}
+
+/** Přihlášený uživatel z cookie, nebo null. Pro server komponenty i route handlery. */
+export async function getSession(): Promise<SessionUser | null> {
+  const store = await cookies();
+  return readSessionToken(store.get(SESSION_COOKIE)?.value);
+}
+
+export const newState = () => randomBytes(24).toString("base64url");
+
+/** Bezpečná návratová cesta: jen relativní cesta na tomto webu. */
+export function safeNext(raw: string | null | undefined, fallback = "/stat-se-umelcem"): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) return fallback;
+  try {
+    const u = new URL(raw, "https://vevit.art");
+    return u.origin === "https://vevit.art" ? `${u.pathname}${u.search}` : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export const accountUrl = () => (process.env.VEVIT_ACCOUNT_URL?.trim() || "https://www.vevit.cz").replace(/\/+$/, "");

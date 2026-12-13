@@ -10,20 +10,15 @@ import {
   Text,
 } from "@react-email/components";
 
-export type ContactTemplateProps = {
+export type PartnerInquiryTemplateProps = {
+  firma: string;
   jmeno: string;
   email: string;
-  obor?: string;
-  obor_jiny?: string | null;
+  telefon?: string | null;
+  typ: string;
+  /** Jméno vybraného umělce (už přeložené z nicku), nebo nic. */
+  umelec?: string | null;
   zprava: string;
-  source: "homepage" | "404" | "portfolio";
-  artistNick?: string;
-};
-
-const SOURCE_LABEL: Record<ContactTemplateProps["source"], string> = {
-  homepage: "Domovská stránka",
-  "404": "Stránka 404",
-  portfolio: "Portfolio umělce",
 };
 
 function Field({ label, value }: { label: string; value: string }) {
@@ -39,47 +34,37 @@ function Field({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default function ContactTemplate({
+export default function PartnerInquiryTemplate({
+  firma,
   jmeno,
   email,
-  obor,
-  obor_jiny,
+  telefon,
+  typ,
+  umelec,
   zprava,
-  source,
-  artistNick,
-}: ContactTemplateProps) {
-  const oborValue = !obor
-    ? "Není uvedeno"
-    : obor === "Jiné" && obor_jiny
-      ? `${obor} — ${obor_jiny}`
-      : obor;
-
-  const zdroj = artistNick
-    ? `${SOURCE_LABEL[source]} (${artistNick})`
-    : SOURCE_LABEL[source];
-
+}: PartnerInquiryTemplateProps) {
   return (
     <Html>
       <Head />
-      <Preview>Nové přihlášení umělce | VeVit Art</Preview>
+      <Preview>{`Nová poptávka spolupráce od ${firma} | VeVit Art`}</Preview>
       <Body style={{ backgroundColor: "#0D0D0D", color: "#FFFFFF", fontFamily: "Arial, Helvetica, sans-serif" }}>
         <Container style={{ maxWidth: 560, margin: "0 auto", padding: "32px 24px" }}>
           <Heading style={{ fontSize: 22, color: "#2E9E6B", margin: "0 0 4px" }}>
-            Nové přihlášení umělce
+            Nová poptávka spolupráce
           </Heading>
           <Text style={{ fontSize: 13, color: "rgba(255,255,255,0.6)", margin: "0 0 24px" }}>
-            VeVit Art
+            VeVit Art, formulář pro firmy
           </Text>
           <Hr style={{ borderColor: "rgba(255,255,255,0.1)", margin: "0 0 24px" }} />
 
-          <Field label="Jméno" value={jmeno} />
+          <Field label="Firma" value={firma} />
+          <Field label="Kontaktní osoba" value={jmeno} />
           <Field label="Email" value={email} />
-          <Field label="Obor" value={oborValue} />
-          <Field label="Zpráva" value={zprava} />
+          <Field label="Telefon" value={telefon || "Neuvedeno"} />
+          <Field label="Typ spolupráce" value={typ} />
+          <Field label="Umělec" value={umelec || "Bez preference"} />
+          <Field label="Popis spolupráce" value={zprava} />
 
-          <Hr style={{ borderColor: "rgba(255,255,255,0.1)", margin: "24px 0" }} />
-
-          <Field label="Zdroj" value={zdroj} />
           <Text style={{ fontSize: 13, color: "rgba(255,255,255,0.6)", margin: "16px 0 0" }}>
             Odpovědět můžete přímo na e-mail odesílatele ({email}) přes Reply.
           </Text>

@@ -34,6 +34,8 @@ export default function Reveal() {
     );
 
     const observeAll = (root: ParentNode) => {
+      // querySelectorAll nevrací samotný kořen, proto ho zkontrolujeme zvlášť.
+      if (root instanceof HTMLElement && root.matches(".fade-in:not(.visible)")) io.observe(root);
       root.querySelectorAll<HTMLElement>(".fade-in:not(.visible)").forEach((el) => io.observe(el));
     };
 

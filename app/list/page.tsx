@@ -79,9 +79,9 @@ export default function ListPage() {
           {artistsData.length > 0 && (
             <div className="notice fade-in" id="list-join-cta" style={{ marginTop: "clamp(40px, 6vw, 72px)" }}>
               <h2>Chcete se také přidat?</h2>
-              <p>Staňte se součástí VeVit Art. Společně tvoříme prostor, kde umění roste.</p>
-              <a href="/#contact" className="btn">
-                Přihlásit se zde
+              <p>Staňte se součástí VeVit Art. Vyplňte přihlášku a připravíme vám vlastní portfolio.</p>
+              <a href="/stat-se-umelcem" className="btn">
+                Stát se umělcem
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <line x1="5" y1="12" x2="19" y2="12" />
                   <polyline points="12 5 19 12 12 19" />
