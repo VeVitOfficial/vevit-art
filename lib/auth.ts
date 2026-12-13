@@ -117,3 +117,29 @@ export function safeNext(raw: string | null | undefined, fallback = "/stat-se-um
 }
 
 export const accountUrl = () => (process.env.VEVIT_ACCOUNT_URL?.trim() || "https://www.vevit.cz").replace(/\/+$/, "");
+
+/**
+ * Hned po odeslání přihlášky požádá vevit.cz o rank „artist“ pro účet uchazeče, aby mu
+ * ve VeVit účtu naskočila sekce VeVit Art. Podpis HMAC(ART_SSO_SECRET) s předponou
+ * „art-rank.v1.“, takže ho nejde zaměnit za SSO ticket. Vrací, jestli se to povedlo;
+ * přihláška platí i bez ranku (tým ho pak přidělí ručně).
+ */
+export async function requestArtistRank(uid: string): Promise<boolean> {
+  try {
+    const body = JSON.stringify({ uid, exp: Date.now() + 60_000 });
+    const signature = createHmac("sha256", secret("ART_SSO_SECRET")).update(`art-rank.v1.${body}`).digest("base64url");
+    const res = await fetch(`${accountUrl()}/account/api/art-rank`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Art-Signature": signature },
+      body,
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!res.ok) console.error("art-rank: vevit.cz odpověděl", res.status);
+    return res.ok;
+  } catch (err) {
+    console.error("art-rank: požadavek selhal", err);
+    return false;
+  }
+}

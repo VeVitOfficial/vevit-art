@@ -39,7 +39,7 @@ type Props = {
 
 /**
  * Přihláška „Stát se umělcem“. Otázky kopírují sekce stávajících portfolií.
- * Přijatí umělci (rank artist) pak údaje upravují ve VeVit účtu na vevit.cz/account/art.
+ * Po odeslání dostane účet rank artist a údaje se pak upravují ve VeVit účtu na vevit.cz/account/art.
  */
 export default function ApplicationForm({ account }: Props) {
   const router = useRouter();
@@ -503,8 +503,9 @@ function NextSteps({
       <h3 className="subtitle">Co od vás zatím potřebujeme</h3>
       <Requirements types={types} />
       <p className="muted">
-        Až vás přijmeme, najdete svůj umělecký profil a nabídky spolupráce ve VeVit účtu na{" "}
-        <a href="https://www.vevit.cz/account/art">vevit.cz/account/art</a>.
+        Svůj umělecký profil už najdete ve VeVit účtu na{" "}
+        <a href="https://www.vevit.cz/account/art">vevit.cz/account/art</a>. Nabídky spolupráce se tam objeví, až vás
+        přijmeme.
       </p>
     </section>
   );

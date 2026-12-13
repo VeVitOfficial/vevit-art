@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { checkBotId } from "botid/server";
 import { getResend } from "@/lib/resend";
-import { getSession } from "@/lib/auth";
+import { getSession, requestArtistRank } from "@/lib/auth";
 import { isAllowedOrigin } from "@/lib/origin";
 import { applicationSchema, pickProfile } from "@/lib/apply-schema";
 import { createProfile } from "@/lib/db";
@@ -62,6 +62,9 @@ export async function POST(request: Request) {
     return Response.json({ error: "Přihlášku se nepodařilo uložit" }, { status: 500 });
   }
 
+  // Rank artist hned po odeslání: ve VeVit účtu se uchazeči odemkne sekce VeVit Art.
+  const rankGranted = await requestArtistRank(user.uid);
+
   const data = { ...profile, email: user.email };
   const resend = getResend();
 
@@ -76,6 +79,7 @@ export async function POST(request: Request) {
       applicationId: input.applicationId ?? null,
       linkDays: LINK_DAYS,
       vevitUserId: user.uid,
+      rankGranted,
     }),
   });
   if (team.error) console.error("apply: team email failed", team.error);

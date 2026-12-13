@@ -10,12 +10,14 @@ export default function ApplicationTeamTemplate({
   applicationId,
   linkDays,
   vevitUserId,
+  rankGranted,
 }: {
   data: ApplicationData;
   files: RecapFile[];
   applicationId: string | null;
   linkDays: number;
   vevitUserId: string;
+  rankGranted: boolean;
 }) {
   const heading = "Nová přihláška umělce";
   return (
@@ -34,9 +36,12 @@ export default function ApplicationTeamTemplate({
 
           <Hr style={{ borderColor: colors.rule, margin: "24px 0" }} />
           <Text style={{ fontSize: 13, color: colors.muted, margin: "0 0 6px", lineHeight: 1.5 }}>
-            VeVit účet: {vevitUserId}. Po přijetí přidělte v konzoli vevit.cz/account/admin rank „artist“ (umělec pak
-            uvidí svůj profil a nabídky na vevit.cz/account/art) a v Supabase projektu vevit-art, tabulka artist_profiles,
-            nastavte status „accepted“ a public_nick (nick portfolia, podle něj se párují nabídky).
+            VeVit účet: {vevitUserId}.{" "}
+            {rankGranted
+              ? "Účet dostal automaticky rank „artist“, profil vidí na vevit.cz/account/art."
+              : "Rank „artist“ se nepodařilo přidělit automaticky, přidělte ho v konzoli vevit.cz/account/admin."}{" "}
+            Po přijetí nastavte v Supabase projektu vevit-art, tabulka artist_profiles, status „accepted“ a public_nick
+            (nick portfolia, podle něj se párují nabídky). Při zamítnutí nastavte status „rejected“ a v konzoli rank odeberte.
           </Text>
           <Text style={{ fontSize: 13, color: colors.muted, margin: "0 0 6px", lineHeight: 1.5 }}>
             Uchazeč dostal pokyn připojit se na Discord a dát si do bia: {bioTag(data.typy)}

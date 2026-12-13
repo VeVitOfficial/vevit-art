@@ -8,7 +8,7 @@ import { getProfile, type ArtistProfile } from "@/lib/db";
 const STATUS: Record<ArtistProfile["status"], { title: string; text: string }> = {
   pending: {
     title: "Přihlášku už máme",
-    text: "Posuzujeme ji a ozveme se vám e-mailem. Mezitím se můžete připojit na Discord a přidat si VeVit Art do bia.",
+    text: "Posuzujeme ji a ozveme se vám e-mailem. Svůj profil už vidíte a upravíte ve VeVit účtu na vevit.cz. Mezitím se připojte na Discord a přidejte si VeVit Art do bia.",
   },
   accepted: {
     title: "Jste členem VeVit Art",
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 
 export default async function ApplyPage() {
   const user = await getSession();
-  // Kdo už přihlášku poslal, vidí její stav; údaje pak upravuje ve VeVit účtu (rank artist).
+  // Kdo už přihlášku poslal, vidí její stav; rank artist dostal hned po odeslání, údaje upravuje ve VeVit účtu.
   const existing = user
     ? await getProfile(user.uid).catch((err) => {
         console.error("apply page: getProfile failed", err);
@@ -55,7 +55,7 @@ export default async function ApplyPage() {
             <li>Na e-mail vám přijde potvrzení s přepisem přihlášky.</li>
             <li>Připojíte se na náš Discord a přidáte si VeVit Art do bia.</li>
             <li>Ozveme se vám a společně připravíme vaše portfolio.</li>
-            <li>Ve VeVit účtu na vevit.cz vám odemkneme sekci VeVit Art s profilem a nabídkami.</li>
+            <li>Hned po odeslání se vám ve VeVit účtu na vevit.cz odemkne sekce VeVit Art s vaším profilem.</li>
           </ol>
         </header>
         {!user ? (
@@ -73,13 +73,12 @@ export default async function ApplyPage() {
                   {STATUS[existing.status].title}
                 </h2>
                 <p className="prose">{STATUS[existing.status].text}</p>
-                {existing.status === "accepted" ? (
+                {existing.status === "pending" && <Requirements types={existing.data.typy} />}
+                {existing.status !== "rejected" && (
                   <a className="btn" href="https://www.vevit.cz/account/art">
                     Otevřít můj profil na vevit.cz
                   </a>
-                ) : existing.status === "pending" ? (
-                  <Requirements types={existing.data.typy} />
-                ) : null}
+                )}
               </section>
             ) : (
               <ApplicationForm account={{ email: user.email, nick: user.nick, name: user.name }} />
