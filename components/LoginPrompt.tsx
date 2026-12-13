@@ -10,8 +10,8 @@ export default function LoginPrompt({ next, title = "Přihlaste se VeVit účtem
         {title}
       </h2>
       <p className="prose">
-        Přihlášku podáváte se svým VeVit účtem, stejným jako na vevit.cz. Až vás přijmeme, budete v něm upravovat
-        údaje o sobě a uvidíte nabídky spolupráce, které vám přijdou.
+        Přihlášku podáváte se svým VeVit účtem, stejným jako na vevit.cz. Po odeslání v něm budete upravovat údaje
+        o sobě a po přijetí tam uvidíte i nabídky spolupráce, které vám přijdou.
       </p>
       <a className="btn" href={start}>
         Přihlásit se VeVit účtem

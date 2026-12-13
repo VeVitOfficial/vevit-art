@@ -33,9 +33,9 @@ export default function PrivacyPage() {
           <p>
             Přihlášku podáváte po přihlášení VeVit účtem (stejným jako na vevit.cz). Při přihlášení nám VeVit účet
             předá jeho identifikátor, přezdívku, jméno a e-mail. Na vevit.art pak uložíme do prohlížeče jen přihlašovací
-            cookie, která je nezbytná pro odeslání přihlášky a platí 7 dní. Hesla ani další údaje účtu nevidíme. Až vás
-            přijmeme, váš VeVit účet dostane rank „umělec“ a své údaje pak upravujete a nabídky spolupráce vidíte ve
-            VeVit účtu na vevit.cz v sekci VeVit Art. Tu provozuje stejný správce.
+            cookie, která je nezbytná pro odeslání přihlášky a platí 7 dní. Hesla ani další údaje účtu nevidíme. Hned po
+            odeslání přihlášky váš VeVit účet dostane rank „umělec“ a své údaje pak upravujete a nabídky spolupráce
+            vidíte ve VeVit účtu na vevit.cz v sekci VeVit Art. Tu provozuje stejný správce.
           </p>
 
           <h2 className="subtitle">Přihláška „Stát se umělcem“</h2>
