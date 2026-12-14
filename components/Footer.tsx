@@ -2,7 +2,9 @@ const FOOTER_LINKS = [
   { href: "/", label: "Domů" },
   { href: "/list", label: "Umělci" },
   { href: "/#about", label: "O nás" },
-  { href: "/#contact", label: "Kontakt" },
+  { href: "/#contact", label: "Spolupráce" },
+  { href: "/stat-se-umelcem", label: "Stát se umělcem" },
+  { href: "/zpracovani-osobnich-udaju", label: "Ochrana osobních údajů" },
 ];
 
 export default function Footer() {

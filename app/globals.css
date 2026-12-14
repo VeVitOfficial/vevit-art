@@ -228,7 +228,7 @@ a.plate-image:hover, button.plate-image:hover { opacity: 0.92; }
 .channels a, .channels button { font-weight: 600; font-size: 0.9375rem; }
 .form { grid-column: 7 / -1; display: grid; gap: 20px; align-content: start; }
 .form-note { font-size: 0.875rem; color: var(--ink-faint); }
-.field { display: grid; gap: 8px; }
+.field { display: grid; gap: 8px; align-content: start; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .field label { font-size: 0.875rem; font-weight: 600; }
 .field input, .field select, .field textarea {
@@ -253,9 +253,9 @@ a.plate-image:hover, button.plate-image:hover { opacity: 0.92; }
 /* ---------- Patička ---------- */
 .site-footer { background: var(--foot-bg); color: var(--foot-fg); padding-block: clamp(40px, 6vw, 72px) 32px; }
 .site-footer a { text-decoration-color: rgb(242 242 242 / 0.4); }
-.site-footer :focus-visible { outline-color: var(--paper); }
+.site-footer :focus-visible { outline-color: var(--foot-fg); }
 .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 40px var(--col-gap); }
-.footer-brand .wordmark { font-size: 1.875rem; color: var(--paper); }
+.footer-brand .wordmark { font-size: 1.875rem; color: var(--foot-fg); }
 .footer-brand .wordmark span { color: #7fc7a1; }
 .footer-brand p { margin-top: 14px; max-width: 26rem; color: rgb(242 242 242 / 0.7); font-size: 0.9375rem; }
 .footer-col h2 { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: rgb(242 242 242 / 0.62); margin-bottom: 12px; }
@@ -426,3 +426,58 @@ html[data-theme="dark"] .plate-image { background: var(--paper-deep); }
 .theme-toggle { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1.5px solid var(--rule-strong); border-radius: var(--radius); color: var(--ink); transition: background-color 0.18s, color 0.18s; }
 .theme-toggle:hover { background: var(--ink); color: var(--paper); }
 @media (max-width: 760px) { .site-header .wrap { gap: 12px; } .site-header .wordmark { margin-right: auto; } }
+
+/* ---------- Navigace: tlačítko „Stát se umělcem“ ---------- */
+.site-header nav[aria-label="Hlavní navigace"] { flex: 1; display: flex; justify-content: center; }
+.nav-cta { min-height: 40px; padding: 0 18px; font-size: 0.875rem; white-space: nowrap; }
+.nav-cta + .theme-toggle { margin-left: -12px; }
+.nav-cta[aria-current="page"] { background: var(--accent-deep); border-color: var(--accent-deep); }
+@media (max-width: 760px) {
+  .nav-cta { display: none; }
+  .menu-panel .menu-cta { color: var(--accent); }
+}
+
+/* ---------- Přihláška „Stát se umělcem“ ---------- */
+.apply-layout { align-items: start; }
+.apply-intro { grid-column: 1 / span 4; position: sticky; top: calc(var(--header-h) + 24px); }
+.apply-main, .apply-layout > .login-prompt { grid-column: 6 / -1; }
+.apply-main { display: grid; gap: 24px; align-content: start; min-width: 0; }
+.signed-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.apply-how { padding-left: 1.2em; display: grid; gap: 8px; color: var(--ink-soft); font-size: 0.9375rem; max-width: 28rem; }
+.apply-how li::marker { color: var(--ink-soft); }
+.form-step { border: 0; padding: 28px 0 0; margin: 0; min-width: 0; display: grid; gap: 20px; border-top: 1px solid var(--rule-strong); }
+.form-step legend { padding: 0; margin-bottom: 4px; font-family: var(--serif); font-size: 1.5rem; font-weight: 500; }
+.field-label { font-size: 0.875rem; font-weight: 600; }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 16px; }
+.check { display: flex; align-items: flex-start; gap: 10px; min-height: 36px; padding-block: 6px; cursor: pointer; }
+.field .check, .check { font-size: 0.9375rem; font-weight: 400; }
+.field .check input, .check input { flex: none; width: 18px; height: 18px; min-height: 0; margin-top: 0.2em; padding: 0; accent-color: var(--accent); }
+.consents .check span { color: var(--ink-soft); line-height: 1.55; }
+.field input[type="file"] { padding: 12px; cursor: pointer; }
+.file-list { list-style: none; padding: 0; border-top: 1px solid var(--rule); font-size: 0.875rem; }
+.file-list li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+.next-steps { display: grid; gap: 18px; align-content: start; }
+.next-steps .title:focus { outline: none; }
+.steps { padding-left: 1.2em; display: grid; gap: 24px; margin-top: 4px; }
+.steps li { display: grid; gap: 12px; justify-items: start; color: var(--ink-soft); }
+.steps li strong { color: var(--ink); }
+.steps li::marker { color: var(--ink-soft); }
+.bio-tag { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.bio-tag code { font-family: var(--sans); font-size: 1.0625rem; font-weight: 600; color: var(--ink); padding: 12px 16px; background: var(--paper-light); border: 1px solid var(--rule-strong); border-radius: var(--radius); }
+@media (max-width: 960px) {
+  .apply-intro, .apply-main, .apply-layout > .login-prompt { grid-column: 1 / -1; position: static; }
+}
+
+/* ---------- Právní text ---------- */
+.legal { max-width: 44rem; }
+.legal .subtitle { color: var(--ink); margin: 2em 0 0.6em; }
+.legal .subtitle:first-child { margin-top: 0; }
+.legal ul { padding-left: 1.2em; margin-top: 0.6em; }
+.legal li + li { margin-top: 0.35em; }
+.legal p + p, .legal ul + p { margin-top: 0.9em; }
+.legal-updated { margin-top: 2.5em; font-size: 0.875rem; }
+
+/* ---------- Přihlášení VeVit účtem ---------- */
+.login-prompt { display: grid; gap: 18px; justify-items: start; align-content: start; }
+.login-error { margin-bottom: 20px; }
+.field input[readonly] { background: transparent; border-style: dashed; color: var(--ink-soft); cursor: default; }

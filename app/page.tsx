@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import LatestArtists from "@/components/LatestArtists";
 import HeroPlates from "@/components/HeroPlates";
-import ContactForm from "@/components/ContactForm";
+import PartnerForm from "@/components/PartnerForm";
 import CopyEmailButton from "@/components/CopyEmailButton";
 
 export const metadata: Metadata = {
@@ -197,18 +197,16 @@ export default function HomePage() {
         <div className="wrap grid">
           <div className="contact-intro">
             <h2 className="title" id="contact-title">
-              Jak se zapojit?
+              Spolupracujte s našimi umělci
             </h2>
             <p className="prose">
-              Chcete být součástí VeVit Art? Vyplňte formulář nebo se připojte přímo na náš Discord. Těšíme se na vás!
+              Hledáte ilustraci, hudbu na akci, kostýmy nebo kreativní kampaň? Propojíme vás s umělci z komunity,
+              kteří se k zadání hodí, a pomůžeme spolupráci domluvit. Popište nám, co plánujete, a ozveme se.
+            </p>
+            <p className="prose">
+              Jste umělec a chcete se přidat? <a href="/stat-se-umelcem">Vyplňte přihlášku</a>.
             </p>
             <ul className="channels">
-              <li>
-                <span className="label">Discord</span>
-                <a href="https://discord.gg/kPPNp4JVum" target="_blank" rel="noopener noreferrer">
-                  Připojit se na Discord<span className="sr-only"> (otevře se v novém okně)</span>
-                </a>
-              </li>
               <li>
                 <span className="label">Instagram</span>
                 <a href="https://www.instagram.com/vevit_art" target="_blank" rel="noopener noreferrer">
@@ -221,7 +219,7 @@ export default function HomePage() {
               </li>
             </ul>
           </div>
-          <ContactForm source="homepage" />
+          <PartnerForm />
         </div>
       </section>
     </>
