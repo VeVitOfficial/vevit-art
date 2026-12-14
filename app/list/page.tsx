@@ -12,6 +12,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://vevit.art/list" },
 };
 
+// Podepsané odkazy na díla platí 10–20 minut: vykreslovat při každém požadavku.
+export const dynamic = "force-dynamic";
+
 export default function ListPage() {
   const itemListElement = artistsData.map((artist, i) => ({
     "@type": "ListItem",
@@ -20,7 +23,6 @@ export default function ListPage() {
       "@type": "Person",
       name: artist.name,
       url: `${SITE_URL}/artist?nick=${encodeURIComponent(artist.nick)}`,
-      image: artist.image,
       jobTitle: artist.fieldLabel,
       address: { "@type": "PostalAddress", addressLocality: artist.location },
       description: artist.description,

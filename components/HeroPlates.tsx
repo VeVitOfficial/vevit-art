@@ -1,18 +1,18 @@
 "use client";
 
-import Image from "next/image";
 import { useArtistPopup } from "./ArtistPopupProvider";
-import { artistsData } from "@/lib/artists";
+import ProtectedArt from "./ProtectedArt";
+import type { ArtistWithArt } from "@/lib/artist-art";
 
 /** Dvě „zavěšená“ díla v hero: tvorba členů, každé s popiskem. */
-export default function HeroPlates() {
+export default function HeroPlates({ artists }: { artists: ArtistWithArt[] }) {
   const openArtistPopup = useArtistPopup();
-  const featured = artistsData.slice(0, 2);
+  const featured = artists.slice(0, 2);
   if (featured.length === 0) return null;
 
   return (
     <div className="plates">
-      {featured.map((artist, i) => (
+      {featured.map((artist) => (
         <figure className="plate" key={artist.nick}>
           <a
             className="plate-image"
@@ -23,13 +23,11 @@ export default function HeroPlates() {
               openArtistPopup(artist.nick, e.currentTarget);
             }}
           >
-            <Image
-              src={encodeURI(artist.image)}
+            <ProtectedArt
+              src={artist.imageSrc}
               alt={artist.imageAlt}
               width={artist.imageWidth}
               height={artist.imageHeight}
-              sizes="(max-width: 960px) 45vw, 330px"
-              priority={i === 0}
             />
           </a>
           <figcaption>

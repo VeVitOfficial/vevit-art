@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "@/styles/art-guard.css";
 import { Newsreader, Public_Sans } from "next/font/google";
 
 // Písma self-hosted při buildu (next/font); latin-ext kvůli české diakritice.
@@ -23,6 +24,7 @@ import Footer from "@/components/Footer";
 import FreeMediaBanner from "@/components/FreeMediaBanner";
 import JsonLd from "@/components/JsonLd";
 import ArtistPopupProvider from "@/components/ArtistPopupProvider";
+import ArtGuard from "@/components/ArtGuard";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -130,6 +132,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="main">{children}</main>
           <Footer />
         </ArtistPopupProvider>
+        <ArtGuard />
         <Analytics />
         <SpeedInsights />
       </body>

@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import LatestArtists from "@/components/LatestArtists";
 import HeroPlates from "@/components/HeroPlates";
+import ProtectedArt from "@/components/ProtectedArt";
+import { artistsData } from "@/lib/artists";
+import { withArtAll } from "@/lib/artist-art";
+import { artUrl } from "@/lib/art-token";
 import PartnerForm from "@/components/PartnerForm";
 import CopyEmailButton from "@/components/CopyEmailButton";
 
@@ -9,6 +12,10 @@ export const metadata: Metadata = {
   title: "VeVit Art",
   alternates: { canonical: "https://vevit.art/" },
 };
+
+// Podepsané odkazy na díla platí 10–20 minut, proto se stránka vykresluje při každém
+// požadavku. Statické HTML (nebo ISR) by po čase obsahovalo vypršelé odkazy.
+export const dynamic = "force-dynamic";
 
 const activeOfferings = [
   {
@@ -70,7 +77,7 @@ export default function HomePage() {
               </a>
             </div>
           </header>
-          <HeroPlates />
+          <HeroPlates artists={withArtAll(artistsData.slice(0, 2))} />
         </div>
       </section>
 
@@ -113,12 +120,11 @@ export default function HomePage() {
             </div>
           </div>
           <figure className="about-figure plate">
-            <Image
-              src={encodeURI("/portfolios/art3mis/uploads/20260106_220425-9fe8b4e8.jpg")}
+            <ProtectedArt
+              src={artUrl("art3mis/20260106_220425-9fe8b4e8.webp")}
               alt="Ilustrace fanart postav ze hry Hollow Knight, autorka ART3MIS"
               width={3849}
               height={2702}
-              sizes="(max-width: 960px) 90vw, 520px"
             />
             <figcaption>
               <strong>ART3MIS</strong>
