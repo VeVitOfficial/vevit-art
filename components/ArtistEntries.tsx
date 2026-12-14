@@ -1,24 +1,16 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import Image from "next/image";
 import { useArtistPopup } from "./ArtistPopupProvider";
 import type { Artist } from "@/lib/artists";
 
-const Arrow = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <line x1="5" y1="12" x2="19" y2="12" />
-    <polyline points="12 5 19 12 12 19" />
-  </svg>
-);
-
 export function NoArtistsYet() {
   return (
-    <div className="notice fade-in">
+    <div className="notice">
       <h2>Staň se naším prvním umělcem</h2>
       <p>Buďte první, kdo se připojí k VeVit Art. Společně vytvoříme prostor, kde umění roste.</p>
       <a href="/#contact" className="btn">
-        Přihlásit se zde <Arrow />
+        Přihlásit se zde
       </a>
     </div>
   );
@@ -35,9 +27,9 @@ export default function ArtistEntries({ artists }: { artists: Artist[] }) {
       {artists.map((artist, i) => (
         <article
           key={artist.nick}
-          className="entry fade-in"
+          className="entry"
           data-nick={artist.nick}
-          style={{ "--artist": artist.accent, transitionDelay: `${i * 0.05}s` } as CSSProperties}
+         
         >
           <div className="entry-media">
             <a
@@ -59,8 +51,8 @@ export default function ArtistEntries({ artists }: { artists: Artist[] }) {
             </a>
           </div>
           <div className="entry-body">
-            <span className="label entry-field">{artist.fieldLabel}</span>
             <h3 className="entry-name">{artist.name}</h3>
+            <p className="entry-field">{artist.fieldLabel}</p>
             <p className="entry-desc">{artist.description}</p>
             <p className="label">{artist.location}</p>
             <div className="entry-actions">
@@ -72,9 +64,9 @@ export default function ArtistEntries({ artists }: { artists: Artist[] }) {
                   openArtistPopup(artist.nick, e.currentTarget.closest(".entry")?.querySelector<HTMLElement>(".plate-image") ?? null);
                 }}
               >
-                Otevřít portfolio <Arrow />
+                Otevřít portfolio
               </a>
-              <a className="arrow-link" href={`/artist?nick=${artist.nick}`}>
+              <a className="text-cta" href={`/artist?nick=${artist.nick}`}>
                 O umělci
               </a>
             </div>

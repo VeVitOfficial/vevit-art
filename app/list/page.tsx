@@ -66,7 +66,6 @@ export default function ListPage() {
       <div className="page">
         <div className="wrap">
           <header className="page-head">
-            <span className="label">Naši umělci</span>
             <h1 className="display">Naši umělci</h1>
             <p className="lede" id="list-subtitle">
               Kompletní seznam všech umělců, kteří se k nám přidali. Klikněte na jakéhokoli umělce pro více informací o
@@ -77,15 +76,11 @@ export default function ListPage() {
           <ArtistsGrid />
 
           {artistsData.length > 0 && (
-            <div className="notice fade-in" id="list-join-cta" style={{ marginTop: "clamp(40px, 6vw, 72px)" }}>
+            <div className="notice" id="list-join-cta" style={{ marginTop: "clamp(40px, 6vw, 72px)" }}>
               <h2>Chcete se také přidat?</h2>
               <p>Staňte se součástí VeVit Art. Společně tvoříme prostor, kde umění roste.</p>
               <a href="/#contact" className="btn">
                 Přihlásit se zde
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                  <polyline points="12 5 19 12 12 19" />
-                </svg>
               </a>
             </div>
           )}

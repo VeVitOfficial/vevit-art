@@ -50,7 +50,7 @@ export const artistsData: Artist[] = [
     imageWidth: 3456,
     imageHeight: 5184,
     imageAlt: "Zpěvačka Anelly v květinových šatech sedí v trávě na louce a drží kytici drobných bílých květů",
-    fieldLabel: "Zpěvačka · Pop",
+    fieldLabel: "Zpěvačka, pop",
     iconKey: "mic",
     accent: "#8f9678",
     description: "Zpěvačka a autorka písní z Prahy.",

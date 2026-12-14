@@ -1,6 +1,5 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import Image from "next/image";
 import { useArtistPopup } from "./ArtistPopupProvider";
 import type { Artist } from "@/lib/artists";
@@ -10,7 +9,7 @@ export default function ArtistDetail({ artist }: { artist: Artist }) {
   const skills = artist.skills ?? [];
 
   return (
-    <article className="grid fade-in" style={{ "--artist": artist.accent } as CSSProperties}>
+    <article className="grid">
       <figure className="profile-media plate">
         <div className="plate-image">
           <Image
@@ -24,8 +23,8 @@ export default function ArtistDetail({ artist }: { artist: Artist }) {
         </div>
       </figure>
       <div className="profile-body">
-        <span className="label entry-field">{artist.fieldLabel}</span>
         <h1 className="display">{artist.name}</h1>
+        <p className="entry-field">{artist.fieldLabel}</p>
         <p className="lede">{artist.longDescription}</p>
         <dl className="facts">
           <dt>Lokalita</dt>
@@ -54,10 +53,6 @@ export default function ArtistDetail({ artist }: { artist: Artist }) {
           }}
         >
           Otevřít portfolio
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <line x1="5" y1="12" x2="19" y2="12" />
-            <polyline points="12 5 19 12 12 19" />
-          </svg>
         </a>
       </div>
     </article>
