@@ -26,6 +26,11 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
         ],
       },
+      // Zákulisí je jen pro umělce: nic z něj do vyhledávačů ani k AI (pozdější pravidlo přepíše hlavičku výše).
+      ...["/zakulisi", "/zakulisi/:path*"].map((source) => ({
+        source,
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noai, noimageai" }],
+      })),
     ];
   },
   async redirects() {
