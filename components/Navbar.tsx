@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { href: "/list", label: "Umělci" },
   { href: "/#about", label: "O nás" },
   { href: "/#contact", label: "Spolupráce" },
+  { href: "/zakulisi", label: "Zákulisí" },
 ];
 
 export default function Navbar() {
@@ -39,7 +40,8 @@ export default function Navbar() {
     };
   }, [menuOpen]);
 
-  const isCurrent = (href: string) => (href === "/" ? pathname === "/" : !href.includes("#") && pathname === href);
+  const isCurrent = (href: string) =>
+    href === "/" ? pathname === "/" : !href.includes("#") && (pathname === href || pathname.startsWith(`${href}/`));
 
   return (
     <header className="site-header">

@@ -96,6 +96,7 @@ Allow: /
 Allow: /logo.png
 Disallow: /art-img/
 Disallow: /api/
+Disallow: /zakulisi
 Disallow: /*.jpg$
 Disallow: /*.jpeg$
 Disallow: /*.png$
