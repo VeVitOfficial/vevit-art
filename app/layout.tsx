@@ -23,6 +23,8 @@ import Footer from "@/components/Footer";
 import FreeMediaBanner from "@/components/FreeMediaBanner";
 import JsonLd from "@/components/JsonLd";
 import ArtistPopupProvider from "@/components/ArtistPopupProvider";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const SITE_URL = "https://vevit.art";
 
@@ -128,6 +130,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="main">{children}</main>
           <Footer />
         </ArtistPopupProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
