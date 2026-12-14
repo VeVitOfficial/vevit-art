@@ -1,9 +1,32 @@
 import type { NextConfig } from "next";
 
+const AI_POLICY_URL = "https://vevit.art/ai-policy";
+
 const nextConfig: NextConfig = {
   trailingSlash: false,
   images: {
     formats: ["image/avif", "image/webp"],
+  },
+  // HTML portfolií čte route app/portfolios/[nick]/[file] ze souboru; musí být v balíčku funkce.
+  outputFileTracingIncludes: {
+    "/portfolios/**": ["./content/portfolios/**/*"],
+  },
+  async headers() {
+    return [
+      {
+        // Strojově čitelná výhrada vytěžování dat na každé odpovědi webu (vč. souborů z /public).
+        // X-Frame-Options: SAMEORIGIN nastavuje vercel.json.
+        source: "/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noai, noimageai" },
+          // W3C TDM Reservation Protocol (směrnice EU 2019/790, § 39c autorského zákona)
+          { key: "tdm-reservation", value: "1" },
+          { key: "tdm-policy", value: AI_POLICY_URL },
+          // Cizí weby nesmí vevit.art vkládat do iframe. 'self' kvůli popupu s portfoliem.
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+        ],
+      },
+    ];
   },
   async redirects() {
     return [

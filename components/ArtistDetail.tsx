@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import { useArtistPopup } from "./ArtistPopupProvider";
-import type { Artist } from "@/lib/artists";
+import ProtectedArt from "./ProtectedArt";
+import type { ArtistWithArt } from "@/lib/artist-art";
 
-export default function ArtistDetail({ artist }: { artist: Artist }) {
+export default function ArtistDetail({ artist }: { artist: ArtistWithArt }) {
   const openArtistPopup = useArtistPopup();
   const skills = artist.skills ?? [];
 
@@ -12,13 +12,11 @@ export default function ArtistDetail({ artist }: { artist: Artist }) {
     <article className="grid">
       <figure className="profile-media plate">
         <div className="plate-image">
-          <Image
-            src={encodeURI(artist.image)}
+          <ProtectedArt
+            src={artist.imageSrc}
             alt={artist.imageAlt}
             width={artist.imageWidth}
             height={artist.imageHeight}
-            sizes="(max-width: 960px) 90vw, 460px"
-            priority
           />
         </div>
       </figure>

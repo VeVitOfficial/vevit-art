@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useArtistPopup } from "./ArtistPopupProvider";
-import type { Artist } from "@/lib/artists";
+import ProtectedArt from "./ProtectedArt";
+import type { ArtistWithArt } from "@/lib/artist-art";
 
 export function NoArtistsYet() {
   return (
@@ -17,7 +17,7 @@ export function NoArtistsYet() {
 }
 
 /** Katalog umělců: každý záznam je jedna „stěna“ s dílem, jménem a odkazem na portfolio. */
-export default function ArtistEntries({ artists }: { artists: Artist[] }) {
+export default function ArtistEntries({ artists }: { artists: ArtistWithArt[] }) {
   const openArtistPopup = useArtistPopup();
 
   if (artists.length === 0) return <NoArtistsYet />;
@@ -41,12 +41,11 @@ export default function ArtistEntries({ artists }: { artists: Artist[] }) {
                 openArtistPopup(artist.nick, e.currentTarget);
               }}
             >
-              <Image
-                src={encodeURI(artist.image)}
+              <ProtectedArt
+                src={artist.imageSrc}
                 alt={artist.imageAlt}
                 width={artist.imageWidth}
                 height={artist.imageHeight}
-                sizes="(max-width: 960px) 90vw, 360px"
               />
             </a>
           </div>

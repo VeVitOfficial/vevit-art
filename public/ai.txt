@@ -1,0 +1,28 @@
+# ai.txt — vevit.art (formát Spawning)
+# Zákaz použití jakéhokoli obsahu vevit.art v datových sadách pro AI.
+# Zásady: https://vevit.art/ai-policy
+
+User-Agent: *
+Disallow: *.jpg
+Disallow: *.jpeg
+Disallow: *.png
+Disallow: *.webp
+Disallow: *.avif
+Disallow: *.gif
+Disallow: *.svg
+Disallow: *.bmp
+Disallow: *.tif
+Disallow: *.tiff
+Disallow: *.psd
+Disallow: *.mp3
+Disallow: *.wav
+Disallow: *.flac
+Disallow: *.ogg
+Disallow: *.mp4
+Disallow: *.webm
+Disallow: *.mov
+Disallow: *.pdf
+Disallow: *.txt
+Disallow: *.html
+Disallow: /
+Disallow: *

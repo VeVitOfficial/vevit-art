@@ -5,6 +5,7 @@ const FOOTER_LINKS = [
   { href: "/#contact", label: "Spolupráce" },
   { href: "/stat-se-umelcem", label: "Stát se umělcem" },
   { href: "/zpracovani-osobnich-udaju", label: "Ochrana osobních údajů" },
+  { href: "/ai-policy", label: "Zásady AI" },
 ];
 
 export default function Footer() {
@@ -47,6 +48,9 @@ export default function Footer() {
             </ul>
           </div>
         </div>
+        <p className="footer-note">
+          Díla jsou chráněna autorským právem jejich autorů. Užití pro trénování AI a vytěžování dat je zakázáno.
+        </p>
         <div className="footer-base">
           <span>&copy; 2026 VeVit Art</span>
           <span>

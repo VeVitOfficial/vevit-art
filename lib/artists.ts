@@ -1,15 +1,17 @@
 // Artist directory data — port of legacy js/data.js.
 // Source of truth for the public marketing site (2 seeded demo artists).
 // Shape mirrors a Supabase `artists` row so a future swap to a DB fetch is a
-// one-line import change. Portfolio URLs now point at /public/portfolios/<nick>/.
+// one-line import change. Portfolia vydává app/portfolios/[nick]/[file] z content/portfolios/.
+// Díla leží v soukromém bucketu "art"; ven jen přes podepsané /art-img (lib/artist-art.ts).
 
 export type ArtistIconKey = "brush" | "mic";
 
 export type Artist = {
   nick: string;
   name: string;
-  image: string;
-  /** Rozměry originálu, aby next/image rezervoval správný poměr stran bez ořezu. */
+  /** Cesta k dílu v soukromém bucketu "art" (viz lib/art-path.ts), např. "anelly/img_5636.webp". */
+  artPath: string;
+  /** Rozměry originálu: z nich se počítá poměr stran, aby dílo nebylo oříznuté. */
   imageWidth: number;
   imageHeight: number;
   /** Popis díla pro čtečky obrazovky. */
@@ -29,7 +31,7 @@ export const artistsData: Artist[] = [
   {
     nick: "art3mis",
     name: "ART3MIS",
-    image: "/portfolios/art3mis/uploads/20251020_222528-605336dc.jpg",
+    artPath: "art3mis/20251020_222528-605336dc.webp",
     imageWidth: 2416,
     imageHeight: 3544,
     imageAlt: "Ilustrace postavy s šedými vlasy a modrýma očima v červené bundě, která míří rukou s pistolí k divákovi",
@@ -46,7 +48,7 @@ export const artistsData: Artist[] = [
   {
     nick: "anelly",
     name: "Anelly",
-    image: "/portfolios/anelly/uploads/IMG_5636.jpeg",
+    artPath: "anelly/img_5636.webp",
     imageWidth: 3456,
     imageHeight: 5184,
     imageAlt: "Zpěvačka Anelly v květinových šatech sedí v trávě na louce a drží kytici drobných bílých květů",

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
 import ArtistDetail from "@/components/ArtistDetail";
 import { getArtistByNick } from "@/lib/artists";
+import { withArt } from "@/lib/artist-art";
 
 const SITE_URL = "https://vevit.art";
 
@@ -27,7 +28,6 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
     openGraph: {
       title: `${artist.name}. VeVit Art`,
       description: artist.longDescription,
-      images: [{ url: artist.image }],
     },
   };
 }
@@ -71,7 +71,7 @@ export default async function ArtistPage({ searchParams }: Props) {
 
           {artist ? (
             <>
-              <ArtistDetail artist={artist} />
+              <ArtistDetail artist={withArt(artist)} />
               <JsonLd
                 data={{
                   "@context": "https://schema.org",
@@ -79,7 +79,6 @@ export default async function ArtistPage({ searchParams }: Props) {
                   "@id": profileUrl,
                   name: artist.name,
                   url: profileUrl,
-                  image: artist.image,
                   description: artist.longDescription,
                   jobTitle: artist.fieldLabel,
                   address: { "@type": "PostalAddress", addressLocality: artist.location },
