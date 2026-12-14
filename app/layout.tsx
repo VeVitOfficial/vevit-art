@@ -21,7 +21,6 @@ const publicSans = Public_Sans({
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FreeMediaBanner from "@/components/FreeMediaBanner";
-import Reveal from "@/components/Reveal";
 import JsonLd from "@/components/JsonLd";
 import ArtistPopupProvider from "@/components/ArtistPopupProvider";
 
@@ -29,8 +28,8 @@ const SITE_URL = "https://vevit.art";
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f1ede5" },
-    { media: "(prefers-color-scheme: dark)", color: "#14120f" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#121212" },
   ],
 };
 
@@ -128,7 +127,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <FreeMediaBanner />
           <main id="main">{children}</main>
           <Footer />
-          <Reveal />
         </ArtistPopupProvider>
       </body>
     </html>

@@ -80,7 +80,7 @@ export default function ContactForm({ source = "homepage" }: { source?: Source }
   };
 
   return (
-    <form className="form fade-in" id="contact-form" onSubmit={onSubmit} aria-describedby="form-status">
+    <form className="form" id="contact-form" onSubmit={onSubmit} aria-describedby="form-status">
       <p className="form-note">Všechna pole kromě upřesnění oboru jsou povinná.</p>
       <div className="hp" aria-hidden="true">
         <label>

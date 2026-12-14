@@ -1,11 +1,10 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import Image from "next/image";
 import { useArtistPopup } from "./ArtistPopupProvider";
 import { artistsData } from "@/lib/artists";
 
-/** Dvě „zavěšená“ díla v hero: reálná tvorba členů, každé s popiskem a barvou umělce. */
+/** Dvě „zavěšená“ díla v hero: tvorba členů, každé s popiskem. */
 export default function HeroPlates() {
   const openArtistPopup = useArtistPopup();
   const featured = artistsData.slice(0, 2);
@@ -14,7 +13,7 @@ export default function HeroPlates() {
   return (
     <div className="plates">
       {featured.map((artist, i) => (
-        <figure className="plate" key={artist.nick} style={{ "--artist": artist.accent } as CSSProperties}>
+        <figure className="plate" key={artist.nick}>
           <a
             className="plate-image"
             href={encodeURI(artist.portfolioUrl)}

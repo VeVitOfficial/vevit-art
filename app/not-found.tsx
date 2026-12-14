@@ -19,7 +19,7 @@ export default function NotFound() {
             <a href="/" className="btn">
               Na úvodní stránku
             </a>
-            <a href="/list" className="arrow-link">
+            <a href="/list" className="text-cta">
               Naši umělci
             </a>
           </div>

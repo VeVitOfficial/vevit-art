@@ -66,10 +66,6 @@ export default async function ArtistPage({ searchParams }: Props) {
       <div className="page">
         <div className="wrap">
           <a href="/list" className="back-link" id="back-link">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <line x1="19" y1="12" x2="5" y2="12" />
-              <polyline points="12 19 5 12 12 5" />
-            </svg>
             Zpět na naše umělce
           </a>
 
@@ -93,15 +89,11 @@ export default async function ArtistPage({ searchParams }: Props) {
               />
             </>
           ) : (
-            <article className="notice fade-in" style={{ marginTop: 24 }}>
+            <article className="notice" style={{ marginTop: 24 }}>
               <h2>Umělec nenalezen</h2>
               <p>Tento profil neexistuje. Podívejte se na ostatní umělce, nebo se k nám přidejte.</p>
               <a href="/list" className="btn">
                 Zpět na naše umělce
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                  <polyline points="12 5 19 12 12 19" />
-                </svg>
               </a>
             </article>
           )}
