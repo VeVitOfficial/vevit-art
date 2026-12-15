@@ -7,6 +7,10 @@
 //   - rozmaže díla, když okno ztratí fokus nebo se přepne karta
 //     (spouští se u části nástrojů na snímky a nahrávání obrazovky),
 //   - při klávese PrintScreen díla na chvíli rozmaže a zkusí vyprázdnit schránku,
+//   - na telefonu a tabletu rozmaže díla při gestu snímku třemi prsty (Xiaomi, OnePlus, Oppo,
+//     Vivo, Huawei a další Androidy), při stažení lišty/Ovládacího centra (dlaždice „Snímek
+//     obrazovky“) a při přepnutí do přehledu aplikací (náhled v přepínači je rozmazaný).
+//     Snímek přes hardwarová tlačítka (iPhone, iPad, většina Androidů) prohlížeč nezjistí.
 //   - na stránkách s díly blokuje Ctrl/Cmd+S (uložit stránku) a Ctrl/Cmd+P (tisk),
 //   - blokuje pravé tlačítko a přetahování nad díly.
 //
@@ -74,15 +78,26 @@ export default function ArtGuard() {
     // Fokus se přesune až po události blur, proto přepočet o tik později.
     const syncSoon = () => setTimeout(sync, 0);
 
-    const shot = () => {
+    const shot = (ms = 1500) => {
       shotActive = true;
       sync();
       clearTimeout(shotTimer);
       shotTimer = setTimeout(() => {
         shotActive = false;
         sync();
-      }, 1500);
+      }, ms);
     };
+
+    // Gesto snímku třemi prsty: systém ho vyfotí až po dokončení tahu, proto rozmazat
+    // hned při dotyku třetího prstu a nechat déle. Systém dotyky často zruší (touchcancel).
+    const onTouch = (e: TouchEvent) => {
+      if (e.touches.length >= 3) shot(2500);
+    };
+    const onTouchCancel = (e: TouchEvent) => {
+      if (e.changedTouches.length >= 2) shot(2500);
+    };
+    // Mobilní prohlížeče při přechodu do přepínače aplikací někdy pošlou jen pagehide.
+    const onPageHide = () => apply(true);
 
     const onKeyDown = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;
@@ -118,7 +133,8 @@ export default function ArtGuard() {
       if (hasArt()) notify("Tisk děl není povolen.");
     };
 
-    window.__vvArtGuard = { sync: syncSoon, shot, notify };
+    window.__vvArtGuard = { sync: syncSoon, shot: () => shot(), notify };
+    const touchOpts: AddEventListenerOptions = { capture: true, passive: true };
 
     document.addEventListener("visibilitychange", sync);
     document.addEventListener("keydown", onKeyDown, true);
@@ -128,6 +144,11 @@ export default function ArtGuard() {
     window.addEventListener("beforeprint", onBeforePrint);
     window.addEventListener("blur", syncSoon);
     window.addEventListener("focus", sync);
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("pageshow", sync);
+    document.addEventListener("touchstart", onTouch, touchOpts);
+    document.addEventListener("touchmove", onTouch, touchOpts);
+    document.addEventListener("touchcancel", onTouchCancel, touchOpts);
 
     return () => {
       delete window.__vvArtGuard;
@@ -139,6 +160,11 @@ export default function ArtGuard() {
       window.removeEventListener("beforeprint", onBeforePrint);
       window.removeEventListener("blur", syncSoon);
       window.removeEventListener("focus", sync);
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("pageshow", sync);
+      document.removeEventListener("touchstart", onTouch, touchOpts);
+      document.removeEventListener("touchmove", onTouch, touchOpts);
+      document.removeEventListener("touchcancel", onTouchCancel, touchOpts);
       clearTimeout(toastTimer);
       clearTimeout(shotTimer);
     };

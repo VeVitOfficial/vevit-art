@@ -29,7 +29,7 @@ html.vv-guard-hidden img{filter:blur(28px) saturate(.6)!important}
   var d=document,r=d.documentElement,shotOn=false,shotT,toastT;
   function G(){try{return window.parent!==window&&window.parent.__vvArtGuard||null}catch(e){return null}}
   function sync(){var P=G();if(P){P.sync();return}r.classList.toggle("vv-guard-hidden",shotOn||d.hidden||!d.hasFocus())}
-  function shot(){var P=G();if(P){P.shot();return}shotOn=true;sync();clearTimeout(shotT);shotT=setTimeout(function(){shotOn=false;sync()},1500)}
+  function shot(ms){var P=G();if(P){P.shot();return}shotOn=true;sync();clearTimeout(shotT);shotT=setTimeout(function(){shotOn=false;sync()},ms||1500)}
   function say(m){
     var P=G();if(P){P.notify(m);return}
     var el=d.getElementById("vv-guard-toast");
@@ -53,6 +53,12 @@ html.vv-guard-hidden img{filter:blur(28px) saturate(.6)!important}
   d.addEventListener("visibilitychange",sync);
   window.addEventListener("blur",function(){setTimeout(sync,0)});
   window.addEventListener("focus",sync);
+  var tOpt={capture:true,passive:true};
+  d.addEventListener("touchstart",function(e){if(e.touches.length>=3)shot(2500)},tOpt);
+  d.addEventListener("touchmove",function(e){if(e.touches.length>=3)shot(2500)},tOpt);
+  d.addEventListener("touchcancel",function(e){if(e.changedTouches.length>=2)shot(2500)},tOpt);
+  window.addEventListener("pagehide",function(){var P=G();if(P){P.sync();return}r.classList.add("vv-guard-hidden")});
+  window.addEventListener("pageshow",sync);
   window.addEventListener("beforeprint",function(){say("Tisk děl není povolen.")});
 })();
 </script>
