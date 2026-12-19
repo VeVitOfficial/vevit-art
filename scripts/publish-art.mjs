@@ -7,6 +7,7 @@
 //   node --env-file=.env.local scripts/publish-art.mjs <nick> "<Jméno autora>" <soubor> [soubor…]
 //   node scripts/publish-art.mjs --out=<složka> <nick> "<Jméno autora>" <soubor> [soubor…]
 //        (jen zpracuje a uloží lokálně, nic nenahrává)
+//   --bez-vodoznaku   webová verze bez vodoznaku (metadata se zákazem AI zůstávají)
 //
 // Na web se dílo dostane přes artPath v lib/artists.ts nebo "uploads/<soubor>" v HTML portfolia
 // (content/portfolios/<nick>/); obojí se mapuje na stejnou cestu přes artPathFor().
@@ -31,10 +32,11 @@ const MIME = {
 
 const args = process.argv.slice(2);
 const outArg = args.find((a) => a.startsWith("--out="));
-const [nick, artist, ...files] = args.filter((a) => !a.startsWith("--out="));
+const watermark = !args.includes("--bez-vodoznaku");
+const [nick, artist, ...files] = args.filter((a) => !a.startsWith("--"));
 
 if (!nick || !artist || files.length === 0) {
-  console.error('Použití: node --env-file=.env.local scripts/publish-art.mjs [--out=<složka>] <nick> "<Jméno autora>" <soubor> [soubor…]');
+  console.error('Použití: node --env-file=.env.local scripts/publish-art.mjs [--out=<složka>] [--bez-vodoznaku] <nick> "<Jméno autora>" <soubor> [soubor…]');
   process.exit(1);
 }
 
@@ -60,7 +62,7 @@ for (const file of files) {
     if (!MIME[ext]) throw new Error(`nepodporovaný formát: ${ext}`);
 
     const input = await readFile(file);
-    const web = await processArtwork(input, { artist });
+    const web = await processArtwork(input, { artist, watermark });
 
     if (outDir) {
       const target = path.join(outDir, artPath);
