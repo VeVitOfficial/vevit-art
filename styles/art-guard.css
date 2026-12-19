@@ -34,6 +34,7 @@
 /* Okno bez fokusu / skrytá karta / PrintScreen → díla rozmazat */
 html.vv-guard-hidden .vv-art__canvas {
   filter: blur(28px) saturate(0.6);
+  transition: none; /* rozmazat okamžitě, snímek nečeká; zpět do ostra plynule */
 }
 
 /* Tisk a "Uložit jako PDF": díla se nevytisknou */
