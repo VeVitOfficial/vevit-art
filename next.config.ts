@@ -7,10 +7,6 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
   },
-  // HTML portfolií čte route app/portfolios/[nick]/[file] ze souboru; musí být v balíčku funkce.
-  outputFileTracingIncludes: {
-    "/portfolios/**": ["./content/portfolios/**/*"],
-  },
   async headers() {
     return [
       {
@@ -44,6 +40,8 @@ const nextConfig: NextConfig = {
       { source: "/list.html", destination: "/list", permanent: true },
       { source: "/artist.html", destination: "/artist", permanent: true },
       { source: "/404.html", destination: "/not-found", permanent: true },
+      // Dřívější statická portfolia (/portfolios/<nick>/<Jméno> Portfolio.dc.html) → stránka z databáze
+      { source: "/portfolios/:nick/:file(.+\\.dc\\.html)", destination: "/portfolios/:nick", permanent: true },
     ];
   },
 };

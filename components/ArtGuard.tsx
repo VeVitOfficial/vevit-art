@@ -10,7 +10,7 @@
 //   - na stránkách s díly blokuje Ctrl/Cmd+S (uložit stránku) a Ctrl/Cmd+P (tisk),
 //   - blokuje pravé tlačítko a přetahování nad díly.
 //
-// Portfolia v popupu (iframe, stejný původ) mají vlastní skript z app/portfolios/[nick]/[file]/route.ts.
+// Portfolia v popupu (iframe, stejný původ) mají vlastní ochranu components/portfolio/PortfolioGuard.tsx.
 // Ten přes window.__vvArtGuard sdílí s touhle komponentou stav rozmazání a hlášky,
 // takže se portfolio rozmaže i ostře zobrazí současně s hlavní stránkou.
 

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 // Ochrana děl v portfoliu (jen protected = true), převzatá ze skriptu dřívější routy
-// app/portfolios/[nick]/[file]/route.ts. V popupu (iframe na vevit.art) předává rozmazání
+// statických portfolií (.dc.html). V popupu (iframe na vevit.art) předává rozmazání
 // a hlášky hlavní stránce přes window.parent.__vvArtGuard (components/ArtGuard.tsx), takže se
 // portfolio rozmaže současně s webem. Otevřené samostatně si vše řeší samo.
 // Pravé tlačítko a přetažení se blokují, kdykoli je pod kurzorem obrázek, i pod průhledným

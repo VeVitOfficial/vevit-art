@@ -9,8 +9,9 @@
 //        (jen zpracuje a uloží lokálně, nic nenahrává)
 //   --bez-vodoznaku   webová verze bez vodoznaku (metadata se zákazem AI zůstávají)
 //
-// Na web se dílo dostane přes artPath v lib/artists.ts nebo "uploads/<soubor>" v HTML portfolia
-// (content/portfolios/<nick>/); obojí se mapuje na stejnou cestu přes artPathFor().
+// Na web se dílo dostane přes artPath v lib/artists.ts nebo přes obrázek v tabulce portfolios
+// (cesta "<nick>/<soubor>.webp" podle artPathFor()). Obrázky portfolií si ale umělci obvykle
+// nahrávají sami ve VeVit účtu (zpracování: app/api/portfolio/process).
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
