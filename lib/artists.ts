@@ -1,7 +1,7 @@
 // Artist directory data — port of legacy js/data.js.
 // Source of truth for the public marketing site (2 seeded demo artists).
 // Shape mirrors a Supabase `artists` row so a future swap to a DB fetch is a
-// one-line import change. Portfolia vydává app/portfolios/[nick]/[file] z content/portfolios/.
+// one-line import change. Portfolia jsou v tabulce portfolios a vykresluje je app/(portfolio)/portfolios/[nick].
 // Díla leží v soukromém bucketu "art"; ven jen přes podepsané /art-img (lib/artist-art.ts).
 
 export type ArtistIconKey = "brush" | "mic";
@@ -43,7 +43,7 @@ export const artistsData: Artist[] = [
       "Kreslíř od dětství. Anime a videoherní světy jsou hlavní inspirace; tužka, fix a čím dál víc i digitální kresba.",
     location: "CZ",
     joinDate: "10.08.2026",
-    portfolioUrl: "/portfolios/art3mis/Art3mis Portfolio.dc.html",
+    portfolioUrl: "/portfolios/art3mis",
   },
   {
     nick: "anelly",
@@ -60,7 +60,7 @@ export const artistsData: Artist[] = [
       "Zpěvačka a autorka písní z Prahy. Píše o víře, pochybnostech a o tom, co se běžně neříká nahlas.",
     location: "Praha, CZ",
     joinDate: "05.08.2026",
-    portfolioUrl: "/portfolios/anelly/Anelly Portfolio.dc.html",
+    portfolioUrl: "/portfolios/anelly",
   },
 ];
 
