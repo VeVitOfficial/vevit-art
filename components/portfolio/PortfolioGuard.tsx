@@ -7,7 +7,8 @@ import { useEffect, useState } from "react";
 // a hlášky hlavní stránce přes window.parent.__vvArtGuard (components/ArtGuard.tsx), takže se
 // portfolio rozmaže současně s webem. Otevřené samostatně si vše řeší samo.
 // Pravé tlačítko a přetažení se blokují, kdykoli je pod kurzorem obrázek, i pod průhledným
-// překryvem. Styly (blur, tisk) jsou v app/(portfolio)/portfolios/[nick]/portfolio.css.
+// překryvem. Na telefonu a tabletu rozmaže díla při gestu snímku třemi prsty a při přechodu
+// do přepínače aplikací (pagehide), stejně jako components/ArtGuard.tsx. Styly (blur, tisk) jsou v app/(portfolio)/portfolios/[nick]/portfolio.css.
 
 type ParentGuard = { sync: () => void; shot: () => void; notify: (msg: string) => void };
 
@@ -33,7 +34,7 @@ export default function PortfolioGuard() {
       if (P) return P.sync();
       root.classList.toggle("vv-guard-hidden", shotOn || d.hidden || !d.hasFocus());
     };
-    const shot = () => {
+    const shot = (ms = 1500) => {
       const P = parentGuard();
       if (P) return P.shot();
       shotOn = true;
@@ -42,7 +43,7 @@ export default function PortfolioGuard() {
       shotT = setTimeout(() => {
         shotOn = false;
         sync();
-      }, 1500);
+      }, ms);
     };
     const say = (m: string) => {
       const P = parentGuard();
@@ -82,6 +83,19 @@ export default function PortfolioGuard() {
     };
     const onBlur = () => setTimeout(sync, 0);
     const onPrint = () => say("Tisk děl není povolen.");
+    // Gesto snímku třemi prsty: systém fotí až po dokončení tahu, proto rozmazat hned a déle.
+    const onTouch = (e: TouchEvent) => {
+      if (e.touches.length >= 3) shot(2500);
+    };
+    const onTouchCancel = (e: TouchEvent) => {
+      if (e.changedTouches.length >= 2) shot(2500);
+    };
+    const onPageHide = () => {
+      const P = parentGuard();
+      if (P) return P.sync();
+      root.classList.add("vv-guard-hidden");
+    };
+    const touchOpts: AddEventListenerOptions = { capture: true, passive: true };
 
     d.addEventListener("contextmenu", onContext, true);
     d.addEventListener("dragstart", onDrag, true);
@@ -91,6 +105,11 @@ export default function PortfolioGuard() {
     window.addEventListener("blur", onBlur);
     window.addEventListener("focus", sync);
     window.addEventListener("beforeprint", onPrint);
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("pageshow", sync);
+    d.addEventListener("touchstart", onTouch, touchOpts);
+    d.addEventListener("touchmove", onTouch, touchOpts);
+    d.addEventListener("touchcancel", onTouchCancel, touchOpts);
     return () => {
       d.removeEventListener("contextmenu", onContext, true);
       d.removeEventListener("dragstart", onDrag, true);
@@ -100,6 +119,11 @@ export default function PortfolioGuard() {
       window.removeEventListener("blur", onBlur);
       window.removeEventListener("focus", sync);
       window.removeEventListener("beforeprint", onPrint);
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("pageshow", sync);
+      d.removeEventListener("touchstart", onTouch, touchOpts);
+      d.removeEventListener("touchmove", onTouch, touchOpts);
+      d.removeEventListener("touchcancel", onTouchCancel, touchOpts);
       clearTimeout(shotT);
       clearTimeout(toastT);
       root.classList.remove("vv-guard-hidden");
