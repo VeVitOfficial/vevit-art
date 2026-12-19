@@ -5,7 +5,8 @@
 //      "art-originals" a NIKDY se neposílá ven.
 //   2) Veřejná verze: max. 1600 px, otočení podle EXIF, odstranění všech
 //      metadat z fotoaparátu (vč. GPS polohy autora).
-//   3) Jemný dlaždicový vodoznak "© autor · vevit.art" přes celé dílo.
+//   3) Jemný dlaždicový vodoznak "© autor · vevit.art" přes celé dílo
+//      (jde vypnout přes watermark: false, např. pro portrétní fotky hudebníků).
 //   4) Metadata XMP: autor, copyright a zákaz vytěžování pro AI
 //      (IPTC/PLUS plus:DataMining = DMI-PROHIBITED).
 //
@@ -64,7 +65,7 @@ function buildXmp(artist: string, year: number): string {
 
 export async function processArtwork(
   input: Buffer,
-  opts: { artist: string; maxEdge?: number; quality?: number },
+  opts: { artist: string; maxEdge?: number; quality?: number; watermark?: boolean },
 ): Promise<Buffer> {
   const maxEdge = opts.maxEdge ?? MAX_EDGE;
 
@@ -73,6 +74,13 @@ export async function processArtwork(
     .rotate()
     .resize(maxEdge, maxEdge, { fit: "inside", withoutEnlargement: true })
     .toBuffer();
+
+  if (opts.watermark === false) {
+    return sharp(resized)
+      .withXmp(buildXmp(opts.artist, new Date().getFullYear()))
+      .webp({ quality: opts.quality ?? 82 })
+      .toBuffer();
+  }
 
   // Krok 2: dlaždice vodoznaku nesmí být větší než obrázek (malá díla).
   const { width = maxEdge, height = maxEdge } = await sharp(resized).metadata();
