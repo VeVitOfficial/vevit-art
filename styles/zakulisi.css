@@ -1,6 +1,6 @@
 /* ==========================================================================
    Zákulisí: návody a tipy pro umělce (jen /zakulisi). Staví na tokenech
-   a třídách z app/globals.css: .page, .wrap, .label, .display, .lede, .btn…
+   a třídách ze styles/globals.css: .page, .wrap, .label, .display, .lede, .btn…
    ========================================================================== */
 
 .zk-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 18px 32px; margin-bottom: clamp(28px, 4vw, 48px); }
