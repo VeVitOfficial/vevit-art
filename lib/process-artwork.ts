@@ -11,7 +11,7 @@
 //      (IPTC/PLUS plus:DataMining = DMI-PROHIBITED).
 //
 // Použití: scripts/publish-art.mjs (zpracuje soubory a nahraje je do bucketů "art"
-// a "art-originals"). Bez `import "server-only"`, aby šel modul spustit i v Node
+// a "art-originals") a app/api/portfolio/process (obrázky, které umělci nahrají v účtu). Bez `import "server-only"`, aby šel modul spustit i v Node
 // mimo Next.js; do klienta se stejně nedostane, sharp v prohlížeči nefunguje.
 
 import sharp from "sharp";
@@ -95,4 +95,15 @@ export async function processArtwork(
     .withXmp(buildXmp(opts.artist, new Date().getFullYear()))
     .webp({ quality: opts.quality ?? 82 })
     .toBuffer();
+}
+
+/** Jako processArtwork, navíc vrátí rozměry výsledku (stránka je potřebuje pro <img>). */
+export async function processArtworkWithSize(
+  input: Buffer,
+  opts: { artist: string; watermark?: boolean },
+): Promise<{ data: Buffer; width: number; height: number }> {
+  const data = await processArtwork(input, opts);
+  const { width, height } = await sharp(data).metadata();
+  if (!width || !height) throw new Error("Obrázek nemá rozměry.");
+  return { data, width, height };
 }
