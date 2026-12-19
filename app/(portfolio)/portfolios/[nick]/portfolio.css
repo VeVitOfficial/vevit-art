@@ -1,0 +1,9 @@
+/* Základ pro všechna portfolia. Vzhled jednotlivých designů je v components/portfolio/*.module.css. */
+html, body { margin: 0; padding: 0; }
+html:has([data-design="art3mis"]), html:has([data-design="art3mis"]) body { background: #fff6ee; }
+html:has([data-design="anelly"]), html:has([data-design="anelly"]) body { background: #15160f; }
+
+/* Ochrana děl (jen portfolia s protected = true). Doplňuje components/portfolio/PortfolioGuard.tsx. */
+[data-vv-protected] img { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
+html.vv-guard-hidden [data-vv-protected] img { filter: blur(28px) saturate(.6) !important; }
+@media print { [data-vv-protected] img { display: none !important; } }
