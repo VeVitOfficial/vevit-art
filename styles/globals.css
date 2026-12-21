@@ -211,6 +211,14 @@ a.plate-image:hover, button.plate-image:hover { opacity: 0.92; }
 .ledger-group + .ledger-group { margin-top: clamp(36px, 5vw, 64px); }
 .ledger-heading { font-size: 1rem; font-weight: 600; color: var(--ink); }
 .ledger-group--planned > .ledger-heading { color: var(--ink-faint); }
+/* Hlavní cíl (Dílny) pod nabídkou: výraznější než položky v přípravě. */
+.goal { margin-top: clamp(40px, 6vw, 72px); padding-top: clamp(24px, 3vw, 36px); border-top: 2px solid var(--ink); display: grid; gap: 14px; max-width: 46rem; }
+.goal-label { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; color: var(--ink-soft); }
+.goal-title { font-family: var(--serif); font-weight: 500; font-size: clamp(2.25rem, 5vw, 3.25rem); line-height: 1.05; letter-spacing: -0.015em; }
+.goal-lede { font-size: 1.125rem; line-height: 1.6; color: var(--ink); text-wrap: pretty; }
+.goal-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 10px; }
+.goal-list li { padding: 6px 14px; border: 1px solid var(--rule-strong); border-radius: 999px; font-size: 0.9375rem; color: var(--ink); }
+.goal-note { color: var(--ink-soft); text-wrap: pretty; }
 .vision { margin-top: clamp(32px, 5vw, 56px); max-width: 40rem; color: var(--ink-soft); font-family: var(--serif); font-size: 1.25rem; line-height: 1.5; font-style: italic; text-wrap: pretty; }
 
 /* ---------- Pro koho ---------- */
