@@ -270,6 +270,9 @@ a.plate-image:hover, button.plate-image:hover { opacity: 0.92; }
 .footer-base { margin-top: 48px; padding-top: 20px; border-top: 1px solid rgb(242 242 242 / 0.2); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 0.875rem; color: rgb(242 242 242 / 0.65); }
 .footer-note { margin: 48px 0 0; max-width: 62ch; font-size: 0.875rem; color: rgb(242 242 242 / 0.65); }
 .footer-note + .footer-base { margin-top: 16px; }
+.footer-legal { margin: 12px 0 0; max-width: 62ch; font-size: 0.875rem; color: rgb(242 242 242 / 0.65); }
+.footer-legal a { color: inherit; }
+.footer-legal + .footer-base { margin-top: 16px; }
 
 /* ---------- Samostatné stránky ---------- */
 .page { padding-block: clamp(32px, 6vw, 80px) var(--section-y); }

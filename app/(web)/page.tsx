@@ -41,6 +41,10 @@ const plannedOfferings = [
     title: "Výstavy",
     desc: "Až nás bude víc, chceme uspořádat první společnou výstavu. Zatím je nás na to málo.",
   },
+  {
+    title: "Zastoupení na akcích",
+    desc: "Na conech a dalších akcích s artist alley bude mít VeVit Art vlastní stánek, kde naši umělci můžou bez poplatku prodávat svá díla.",
+  },
 ];
 
 const audiences = [
