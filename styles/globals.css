@@ -244,6 +244,11 @@ a.plate-image:hover, button.plate-image:hover { opacity: 0.92; }
 .field [aria-invalid="true"] { border-color: var(--danger); }
 .field-hint { font-size: 0.8125rem; color: var(--ink-faint); }
 .field-error { font-size: 0.875rem; color: var(--danger); font-weight: 600; }
+/* Přihláška: po pokusu o odeslání jsou nevyplněná povinná pole červeně, dokud je uživatel nevyplní. */
+.apply-form.is-attempted .field :is(input, select, textarea):invalid { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+.apply-form.is-attempted .check > input:invalid { outline: 2px solid var(--danger); outline-offset: 1px; }
+.apply-form.is-attempted .check:has(> input:invalid) span,
+.checks[data-invalid] .check span { color: var(--danger); }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .status { min-height: 1.5em; font-size: 0.9375rem; font-weight: 500; }
 .status[data-state="ok"] { color: var(--accent-deep); }
