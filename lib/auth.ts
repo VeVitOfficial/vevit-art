@@ -16,6 +16,13 @@ export const SESSION_COOKIE = "__Host-vvart";
 export const STATE_COOKIE = "__Host-vvart-sso";
 export const SESSION_TTL_S = 7 * 24 * 60 * 60;
 export const STATE_TTL_S = 10 * 60;
+
+/**
+ * Volby pro smazání cookie s předponou __Host- (res.cookies.set(name, "", EXPIRED_HOST_COOKIE)).
+ * Prohlížeč změnu takové cookie přijme jen se Secure a Path=/. Samotné res.cookies.delete()
+ * Secure nepošle, prohlížeč smazání tiše zahodí a uživatel zůstane přihlášený.
+ */
+export const EXPIRED_HOST_COOKIE = { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 0 } as const;
 export const SSO_TTL_MS = 60_000;
 export const STATE_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
 

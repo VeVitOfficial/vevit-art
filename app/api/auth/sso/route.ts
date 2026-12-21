@@ -10,6 +10,7 @@ import {
   isSsoConfigured,
   safeNext,
   verifyTicket,
+  EXPIRED_HOST_COOKIE,
 } from "@/lib/auth";
 import { claimTicketNonce } from "@/lib/db";
 
@@ -18,7 +19,7 @@ export const dynamic = "force-dynamic";
 function fail(request: Request, reason: string) {
   console.warn(`[art-sso] ticket odmítnut: ${reason}`);
   const res = NextResponse.redirect(new URL(`/prihlaseni?chyba=${encodeURIComponent(reason)}`, request.url), 302);
-  res.cookies.delete(STATE_COOKIE);
+  res.cookies.set(STATE_COOKIE, "", EXPIRED_HOST_COOKIE);
   return res;
 }
 
@@ -53,7 +54,7 @@ export async function GET(request: Request) {
     status: 302,
     headers: { "Cache-Control": "no-store" },
   });
-  res.cookies.delete(STATE_COOKIE);
+  res.cookies.set(STATE_COOKIE, "", EXPIRED_HOST_COOKIE);
   res.cookies.set(SESSION_COOKIE, createSessionToken({ uid: c.uid, nick: c.nick, email: c.email, name: c.name }), {
     httpOnly: true,
     secure: true,
