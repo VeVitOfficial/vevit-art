@@ -52,6 +52,9 @@ export default function ApplicationForm({ account }: Props) {
   const [status, setStatus] = useState<Status>({ text: "", state: "idle" });
   const [done, setDone] = useState<{ types: ArtistTypeId[]; email: string; confirmationSent: boolean } | null>(null);
   const firstTypeRef = useRef<HTMLInputElement>(null);
+  // Po prvním pokusu o odeslání jsou nevyplněná povinná pole červeně (styles: .apply-form.is-attempted).
+  const [attempted, setAttempted] = useState(false);
+  const typesMissing = attempted && types.length === 0;
 
   const toggleType = (id: ArtistTypeId, checked: boolean) => {
     setTypes((prev) => (checked ? [...prev, id] : prev.filter((t) => t !== id)));
@@ -97,6 +100,15 @@ export default function ApplicationForm({ account }: Props) {
       applicationId,
       files: all.map(({ file, kind }, i) => ({ path: uploads[i].path, name: file.name, kind })),
     };
+  };
+
+  // Klik na „Odeslat“ (i Enter v poli) proběhne ještě před kontrolou prohlížeče, která odeslání zastaví.
+  const markAttempt = (e: React.MouseEvent<HTMLButtonElement>) => {
+    setAttempted(true);
+    const form = e.currentTarget.form;
+    if (form && (types.length === 0 || !form.checkValidity())) {
+      setStatus({ text: "Vyplňte prosím pole zvýrazněná červeně.", state: "error" });
+    }
   };
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -176,7 +188,7 @@ export default function ApplicationForm({ account }: Props) {
   if (done) return <NextSteps {...done} />;
 
   return (
-    <form className="form apply-form" id="apply-form" onSubmit={onSubmit} aria-describedby="apply-status">
+    <form className={`form apply-form${attempted ? " is-attempted" : ""}`} id="apply-form" onSubmit={onSubmit} aria-describedby="apply-status">
       <p className="form-note">
         Pole označená „nepovinné“ můžete vynechat, ostatní jsou povinná.
       </p>
@@ -243,7 +255,13 @@ export default function ApplicationForm({ account }: Props) {
           <span className="field-label" id="ap-types-label">
             Čemu se věnujete? Můžete zaškrtnout víc oborů.
           </span>
-          <div className="checks" role="group" aria-labelledby="ap-types-label">
+          <div
+            className="checks"
+            role="group"
+            aria-labelledby="ap-types-label"
+            aria-describedby={typesMissing ? "ap-types-error" : undefined}
+            data-invalid={typesMissing || undefined}
+          >
             {ARTIST_TYPES.map((t, i) => (
               <label className="check" key={t.id}>
                 <input
@@ -257,6 +275,11 @@ export default function ApplicationForm({ account }: Props) {
               </label>
             ))}
           </div>
+          {typesMissing && (
+            <span className="field-error" id="ap-types-error">
+              Zaškrtněte alespoň jeden obor.
+            </span>
+          )}
         </div>
         <div className="field" hidden={!types.includes("other")}>
           <label htmlFor="ap-other">Jaký obor?</label>
@@ -417,7 +440,7 @@ export default function ApplicationForm({ account }: Props) {
         </label>
       </fieldset>
 
-      <button type="submit" className="btn" disabled={sending} aria-busy={sending}>
+      <button type="submit" className="btn" disabled={sending} aria-busy={sending} onClick={markAttempt}>
         <span className="btn-label">{sending ? progress || "Odesílám…" : "Odeslat přihlášku"}</span>
       </button>
       <p
@@ -433,13 +456,13 @@ export default function ApplicationForm({ account }: Props) {
   );
 }
 
-export function Requirements({ types }: { types: ArtistTypeId[] }) {
-  const tag = bioTag(types);
+/** Text s tlačítkem „Zkopírovat“ (text do bia, odkaz na portfolio). */
+function CopyBox({ text, label }: { text: string; label: string }) {
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(tag);
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
@@ -447,6 +470,26 @@ export function Requirements({ types }: { types: ArtistTypeId[] }) {
     }
   };
 
+  return (
+    <>
+      <div className="bio-tag">
+        <code>{text}</code>
+        <button type="button" className="btn btn--ghost" onClick={copy}>
+          {copied ? "Zkopírováno" : "Zkopírovat"}
+        </button>
+      </div>
+      <span className="sr-only" role="status" aria-live="polite">
+        {copied ? `${label} zkopírován do schránky` : ""}
+      </span>
+    </>
+  );
+}
+
+/**
+ * Požadavky komunity. `portfolioUrl` je adresa zveřejněného portfolia (vevit.art/portfolios/<nick>);
+ * dokud portfolio není, krok s odkazem jen říká, co udělat, až bude hotové.
+ */
+export function Requirements({ types, portfolioUrl }: { types: ArtistTypeId[]; portfolioUrl?: string | null }) {
   return (
     <ol className="steps">
       <li>
@@ -457,15 +500,24 @@ export function Requirements({ types }: { types: ArtistTypeId[] }) {
       </li>
       <li>
         <strong>Přidejte si do bia na svém uměleckém profilu</strong> (Instagram, TikTok, Spotify…) tento text:
-        <div className="bio-tag">
-          <code>{tag}</code>
-          <button type="button" className="btn btn--ghost" onClick={copy}>
-            {copied ? "Zkopírováno" : "Zkopírovat"}
-          </button>
-        </div>
-        <span className="sr-only" role="status" aria-live="polite">
-          {copied ? "Text zkopírován do schránky" : ""}
-        </span>
+        <CopyBox text={bioTag(types)} label="Text" />
+      </li>
+      <li>
+        {portfolioUrl ? (
+          <>
+            <strong>Jako odkaz na svém uměleckém profilu</strong> (odkaz v biu na Instagramu, TikToku, Spotify…) uveďte
+            své portfolio na VeVit Art:
+            <CopyBox text={portfolioUrl} label="Odkaz" />
+          </>
+        ) : (
+          <>
+            <strong>Až vaše portfolio na VeVit Art zveřejníme, dejte si odkaz na něj na svůj umělecký profil</strong>
+            <span>
+              jako odkaz v biu (Instagram, TikTok, Spotify…). Adresu portfolia pak najdete ve VeVit účtu na{" "}
+              <a href="https://www.vevit.cz/account/art">vevit.cz/account/art</a>.
+            </span>
+          </>
+        )}
       </li>
     </ol>
   );

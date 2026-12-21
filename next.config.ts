@@ -31,11 +31,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      // Legacy /<nick> shortcut pages (were meta-refresh HTML files) → homepage popup
-      { source: "/anelly", destination: "/?open=anelly", permanent: false },
-      { source: "/art3mis", destination: "/?open=art3mis", permanent: false },
-      { source: "/anelly/", destination: "/?open=anelly", permanent: false },
-      { source: "/art3mis/", destination: "/?open=art3mis", permanent: false },
+      // Krátké odkazy /<nick> obsluhuje app/(web)/[nick]/page.tsx (pro každé portfolio z databáze).
       // Legacy .html routes → App Router paths
       { source: "/list.html", destination: "/list", permanent: true },
       { source: "/artist.html", destination: "/artist", permanent: true },
