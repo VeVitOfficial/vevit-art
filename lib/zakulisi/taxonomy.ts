@@ -3,7 +3,7 @@ import { ARTIST_TYPES } from "@/lib/apply";
 /** Témata návodů a tipů (pevná, v adrese jako ?tema=…). */
 export const TOPICS = [
   { id: "ochrana", label: "Ochrana tvorby" },
-  { id: "portfolio", label: "Portfolio" },
+  { id: "portfolio", label: "Péče o portfolio" },
   { id: "site", label: "Sociální sítě" },
   { id: "ceny", label: "Ceny a zakázky" },
   { id: "spoluprace", label: "Spolupráce" },

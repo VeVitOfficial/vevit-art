@@ -130,3 +130,10 @@
 @media (max-width: 640px) {
   .zk-filter { grid-template-columns: 1fr; gap: 8px; }
 }
+
+/* Editor návodů: lišta nad textem a sbalená méně používaná pole. */
+.zk-toolbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; }
+.zk-toolbar .btn { min-height: 34px; padding: 0 12px; font-size: 0.8125rem; }
+.zk-more { border-top: 1px solid var(--rule-strong); padding-top: 12px; }
+.zk-more summary { cursor: pointer; font-weight: 600; font-size: 0.9375rem; padding: 10px 0; }
+.zk-more-body { display: grid; gap: 20px; padding-top: 12px; }
