@@ -1,3 +1,5 @@
+import { OPERATOR_FULL } from "@/lib/operator";
+
 const FOOTER_LINKS = [
   { href: "/", label: "Domů" },
   { href: "/list", label: "Umělci" },
@@ -50,6 +52,9 @@ export default function Footer() {
         </div>
         <p className="footer-note">
           Díla jsou chráněna autorským právem jejich autorů. Užití pro trénování AI a vytěžování dat je zakázáno.
+        </p>
+        <p className="footer-legal">
+          Provozovatel: {OPERATOR_FULL} Kontakt: <a href="mailto:info@vevit.art">info@vevit.art</a>.
         </p>
         <div className="footer-base">
           <span>&copy; 2026 VeVit Art</span>
