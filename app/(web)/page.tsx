@@ -47,6 +47,14 @@ const plannedOfferings = [
   },
 ];
 
+/** Co budou mít umělci v Dílnách (hlavní cíl VeVit Art). */
+const workshopRooms = [
+  "Kreslířské stoly",
+  "Nahrávací studia",
+  "Klidné místnosti na psaní",
+  "Plně vybavené místo na šití cosplayů",
+];
+
 const audiences = [
   { title: "Začínající umělci", desc: "Hledáte první kroky, inspiraci a podpůrné prostředí pro váš rozvoj." },
   { title: "Zkušení umělci", desc: "Chcete sdílet své know-how, mentorovat a propojit se s dalšími profesionály." },
@@ -171,10 +179,28 @@ export default function HomePage() {
             </ul>
           </div>
 
+          <div className="goal">
+            <p className="goal-label">Náš hlavní cíl</p>
+            <h3 className="goal-title" id="goal-title">
+              Dílny
+            </h3>
+            <p className="goal-lede">
+              Budova, kancelář nebo podobný prostor předělaný na umělecké doupě pro naše umělce. Profesionálně
+              vybavené, aby se v něm dalo tvořit bez starostí o vlastní vybavení.
+            </p>
+            <ul className="goal-list">
+              {workshopRooms.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+            <p className="goal-note">
+              A mnoho dalšího. Chodit se bude dát na výhodnou permanentku i na jednotlivé vstupy.
+            </p>
+          </div>
+
           <p className="vision">
-            Do budoucna bychom rádi šli dál, vlastní dílna s nástroji a materiálem, půjčovna cosplay kostýmů nebo
-            pomoc s ochranou autorských práv. Je to naše vize, ne blízký slib, dá smysl až ve chvíli, kdy komunita
-            poroste.
+            Kromě Dílen bychom do budoucna rádi nabídli i půjčovnu cosplay kostýmů nebo pomoc s ochranou
+            autorských práv. Je to naše vize, ne blízký slib, dá smysl až ve chvíli, kdy komunita poroste.
           </p>
         </div>
       </section>
