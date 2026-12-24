@@ -162,8 +162,6 @@ input, select, textarea { font: inherit; color: inherit; }
 .hero-copy { grid-column: 1 / span 5; align-self: center; display: grid; gap: 22px; }
 .hero-copy .lede { margin-top: 2px; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 10px; }
-.plates { grid-column: 7 / -1; display: grid; grid-template-columns: 1.25fr 1fr; gap: var(--col-gap); align-items: start; }
-.plates > .plate:nth-child(2) { margin-top: clamp(36px, 9vw, 132px); }
 
 .plate { margin: 0; display: grid; gap: 12px; }
 .plate-image { display: block; background: var(--paper-deep); }
@@ -337,9 +335,8 @@ a.plate-image:hover, button.plate-image:hover { opacity: 0.92; }
 
 /* ---------- Responzivita ---------- */
 @media (max-width: 960px) {
-  .hero-copy, .plates { grid-column: 1 / -1; }
+  .hero-copy { grid-column: 1 / -1; }
   .hero-copy { margin-bottom: 36px; }
-  .plates { grid-template-columns: 1.15fr 1fr; max-width: 640px; }
   .about-copy, .about-figure, .audience-head, .audience, .contact-intro, .form, .profile-media, .profile-body { grid-column: 1 / -1; }
   .about-figure, .audience, .form, .profile-body { margin-top: 36px; }
   .entry-media, .entry:nth-child(even) .entry-media { grid-column: 1 / span 7; grid-row: 1; }

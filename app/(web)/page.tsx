@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import LatestArtists from "@/components/LatestArtists";
-import HeroPlates from "@/components/HeroPlates";
+import HeroSketches from "@/components/HeroSketches";
 import ProtectedArt from "@/components/ProtectedArt";
-import { artistsData } from "@/lib/artists";
-import { withArtAll } from "@/lib/artist-art";
 import { artUrl } from "@/lib/art-token";
 import PartnerForm from "@/components/PartnerForm";
 import CopyEmailButton from "@/components/CopyEmailButton";
+import PencilLine from "@/components/PencilLine";
+import "@/styles/home.css";
 
 export const metadata: Metadata = {
   title: "VeVit Art",
@@ -67,42 +67,41 @@ const audiences = [
 
 export default function HomePage() {
   return (
-    <>
+    <div className="home">
+      <PencilLine />
       {/* HERO */}
       <section className="hero" id="hero" aria-labelledby="hero-title">
         <div className="wrap grid">
           <header className="hero-copy">
             <h1 className="display" id="hero-title">
               <span className="sr-only">VeVit Art: </span>
-              Prostor, kde umění roste
+              Prostor, kde můžeš růst
             </h1>
             <p className="lede">
               Propojujeme začínající umělce všech oborů, od ilustrace přes cosplay až po spisovatele. Společně
               rosteme, sdílíme a tvoříme.
             </p>
             <div className="hero-actions">
-              <a href="/list" className="btn">
-                Prohlédněte si naše umělce
+              <a href="/stat-se-umelcem" className="btn">
+                Stát se umělcem VeVit Art
               </a>
-              <a href="#about" className="text-cta">
-                nebo se dozvědět více
+              <a href="/list" className="text-cta">
+                Prohlédněte si naše umělce
               </a>
             </div>
           </header>
-          <HeroPlates artists={withArtAll(artistsData.slice(0, 2))} />
+          <HeroSketches />
         </div>
       </section>
 
       {/* LATEST ARTISTS */}
       <section id="artists" className="band band--deep" aria-labelledby="artists-title">
-        <div className="wrap">
-          <div className="section-head section-head--split">
-            <div>
-              <h2 className="title" id="artists-title">
-                Poznejte nové tváře
-              </h2>
-              <p className="lede">Naši nejnovější členové komunity. Podívejte se, kdo se k nám přidal.</p>
-            </div>
+        <div className="wrap grid">
+          <div className="latest-head">
+            <h2 className="title" id="artists-title">
+              Poznejte nové tváře
+            </h2>
+            <p className="lede">Naši nejnovější členové komunity. Podívejte se, kdo se k nám přidal.</p>
             <a href="/list" className="text-cta">
               Zobrazit všechny umělce
             </a>
@@ -258,6 +257,6 @@ export default function HomePage() {
           <PartnerForm />
         </div>
       </section>
-    </>
+    </div>
   );
 }

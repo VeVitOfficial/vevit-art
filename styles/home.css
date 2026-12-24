@@ -1,0 +1,103 @@
+/* ==========================================================================
+   Hlavní stránka: „rozvěšený ateliér“. Díla jako přilepené tisky, mřížka
+   rozhozená, přes všechno jedna čára tužkou (components/PencilLine.tsx).
+   Vše je pod .home, ostatní stránky zůstávají v rovné mřížce.
+   ========================================================================== */
+
+.home { position: relative; overflow-x: clip; }
+
+/* ---------- Čára tužkou ---------- */
+.pencil { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; max-width: none; overflow: hidden; pointer-events: none; }
+.pencil-stroke { fill: none; stroke: var(--accent); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.pencil-stroke--grain { stroke-width: 1; opacity: 0.45; transform: translate(1.5px, 1.5px); }
+@media print { .pencil { display: none; } }
+
+/* ---------- Přilepené tisky ---------- */
+.home .plate { position: relative; transition: rotate 0.35s var(--ease); }
+.home .plate::before, .home .goal::before, .hero-sheet::before {
+  content: ""; position: absolute; z-index: 2; top: -13px; left: 50%; width: 104px; height: 26px; translate: -50% 0; rotate: -4deg;
+  background: color-mix(in srgb, var(--accent) 26%, transparent); pointer-events: none;
+}
+.hero-sheet, .home .latest .plate, .home .about-figure {
+  padding: 10px 10px 14px; background: var(--paper-light);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.14), 0 18px 40px rgb(0 0 0 / 0.12);
+}
+.home .about-figure:hover { rotate: 0deg; }
+
+/* ---------- Skicák v hero ---------- */
+.hero-sheet { grid-column: 7 / -1; position: relative; width: 100%; max-width: 480px; justify-self: center; rotate: 2.2deg; display: grid; gap: 8px; }
+.home .hero-sheet { padding: 24px 20px 20px; }
+.hero-sheet svg { width: 100%; height: auto; overflow: visible; }
+.hero-sheet path.sketch { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hero-sheet path.sketch--main { stroke: var(--accent); stroke-width: 2.5; }
+.hero-sheet text { fill: var(--ink-soft); font-family: var(--serif); font-style: italic; font-size: 19px; }
+.hero-sheet figcaption { font-family: var(--serif); font-size: 1.125rem; text-align: center; text-wrap: balance; }
+@media (max-width: 960px) {
+  .hero-sheet { grid-column: 1 / -1; }
+}
+/* Než tužka začne, je list prázdný. Bez JS nebo s vypnutými animacemi je vše vidět rovnou. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .hero-sheet .sketch { visibility: hidden; }
+}
+/* Dokud se kreslí na listu, druhá tužka (scrollovací čára) počká. */
+.home:has(.hero-sheet[data-sketching]) .pencil-tool { opacity: 0; }
+
+/* ---------- Nové tváře: nízký oddíl, vždy dva vedle sebe ---------- */
+.home #artists { padding-block: clamp(56px, 6vw, 80px); }
+.latest-head { grid-column: 1 / span 5; align-self: center; display: grid; gap: 14px; justify-items: start; }
+.latest {
+  grid-column: 7 / span 5; list-style: none; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 3vw, 32px); align-items: start;
+}
+.latest li:nth-child(2) { margin-top: 28px; }
+.home .latest li:nth-child(1) .plate { rotate: -2.5deg; }
+.home .latest li:nth-child(2) .plate { rotate: 2.5deg; }
+.home .latest .plate:hover { rotate: 0deg; }
+.latest-blank { display: grid; place-items: center; aspect-ratio: 2 / 3; background: var(--paper-deep); font-family: var(--serif); font-size: 4rem; color: var(--ink-faint); }
+@media (max-width: 960px) {
+  .latest-head, .latest { grid-column: 1 / -1; }
+  .latest { margin-top: 36px; max-width: 520px; }
+}
+
+/* ---------- Poznámky ---------- */
+.home .goal {
+  position: relative; margin-left: auto; rotate: -1.2deg; border: 0; background: var(--paper);
+  padding: clamp(28px, 4vw, 48px) clamp(20px, 4vw, 48px);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 18px 40px rgb(0 0 0 / 0.1);
+}
+.home .goal-list li:nth-child(odd) { rotate: -2deg; }
+.home .goal-list li:nth-child(even) { rotate: 1.6deg; }
+
+/* Aktivní je narýsované plnou čarou, chystané zatím jen načrtnuté. */
+.home .ledger--planned { border-top-style: dashed; }
+.home .ledger--planned li { border-bottom-style: dashed; }
+
+@media (min-width: 961px) {
+  /* Text nahoře, ne na střed vysokého listu, ať jsou tlačítka vidět hned. */
+  .home .hero-copy { align-self: start; padding-top: 32px; }
+
+  /* O projektu: obrázek přetéká z mřížky k okraji okna. */
+  .home .about-copy { grid-column: 1 / span 5; align-self: center; }
+  .home .about-figure {
+    grid-column: 7 / -1; rotate: 2deg;
+    margin: -32px calc(-1 * max(0px, (100vw - 1160px) / 2)) 0 0;
+  }
+
+  /* Nabídka: dva bloky proti sobě. */
+  .home .ledger-group:not(.ledger-group--planned) { margin-right: 14%; }
+  .home .ledger-group--planned { margin-left: 18%; }
+  .home .vision { margin-left: 10%; }
+
+  /* Pro koho: cik-cak. */
+  .home .audience { padding-bottom: 56px; }
+  .home .audience li:nth-child(even) { translate: 0 56px; }
+}
+
+@media (max-width: 640px) {
+  .hero-sheet { rotate: 1.2deg; }
+  .home .goal { rotate: -0.6deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home .plate { transition: none; }
+}
