@@ -10,7 +10,8 @@ import {
 } from "react";
 import { getArtistByNick } from "@/lib/artists";
 
-type OpenFn = (nick: string, thumbEl: HTMLElement | null) => void;
+/** `name` stačí pro portfolia z databáze, která nejsou v lib/artists.ts. */
+type OpenFn = (nick: string, thumbEl: HTMLElement | null, name?: string) => void;
 
 const ArtistPopupContext = createContext<OpenFn>(() => {});
 
@@ -44,8 +45,8 @@ export default function ArtistPopupProvider({
     });
   }, []);
 
-  const openArtistPopup = useCallback<OpenFn>((nick, thumbEl) => {
-    const artist = getArtistByNick(nick);
+  const openArtistPopup = useCallback<OpenFn>((nick, thumbEl, name) => {
+    const artist = getArtistByNick(nick) ?? (name ? { name, portfolioUrl: `/portfolios/${nick}` } : null);
     if (!artist) return;
 
     const popupEl = popupRef.current;
