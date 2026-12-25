@@ -6,10 +6,10 @@ export const OPERATOR = {
   ico: "30320941",
   address: "Slepá 64, 250 63 Čakovičky",
   register: "Fyzická osoba zapsaná v živnostenském rejstříku",
-  vatPayer: true,
+  vatPayer: false,
 } as const;
 
-/** „Vít Vedral, IČO 30320941, Slepá 64, 250 63 Čakovičky. Fyzická osoba zapsaná v živnostenském rejstříku. Plátce DPH.“ */
+/** „Vít Vedral, IČO 30320941, Slepá 64, 250 63 Čakovičky. Fyzická osoba zapsaná v živnostenském rejstříku. Nejsem plátce DPH.“ */
 export const OPERATOR_FULL = `${OPERATOR.name}, IČO ${OPERATOR.ico}, ${OPERATOR.address}. ${OPERATOR.register}. ${
   OPERATOR.vatPayer ? "Plátce DPH." : "Nejsem plátce DPH."
 }`;
