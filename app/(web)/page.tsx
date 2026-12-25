@@ -20,11 +20,11 @@ export const dynamic = "force-dynamic";
 const activeOfferings = [
   {
     title: "Portfolio zdarma",
-    desc: "Vlastní online portfolio, kde prezentujete svou tvorbu zcela zdarma a bez starostí s technikou.",
+    desc: "Vlastní online portfolio, kde ukážeš svou tvorbu zcela zdarma a bez starostí s technikou.",
   },
   {
     title: "Komunitní prostor",
-    desc: "Diskord, kde sdílíme práci, radíme si a povídáme si o tvorbě.",
+    desc: "Discord, kde sdílíme práci, radíme si a povídáme si o tvorbě.",
   },
   {
     title: "Mentoring",
@@ -56,12 +56,12 @@ const workshopRooms = [
 ];
 
 const audiences = [
-  { title: "Začínající umělci", desc: "Hledáte první kroky, inspiraci a podpůrné prostředí pro váš rozvoj." },
-  { title: "Zkušení umělci", desc: "Chcete sdílet své know-how, mentorovat a propojit se s dalšími profesionály." },
-  { title: "Cosplay komunita", desc: "Tvoříte kostýmy, rekvizity nebo se chcete naučit nové techniky craftingu." },
+  { title: "Začínající umělci", desc: "Hledáš první kroky, inspiraci a podpůrné prostředí pro svůj rozvoj." },
+  { title: "Zkušení umělci", desc: "Chceš sdílet své know-how, mentorovat a propojit se s dalšími profesionály." },
+  { title: "Cosplay komunita", desc: "Tvoříš kostýmy, rekvizity nebo se chceš naučit nové techniky craftingu." },
   {
     title: "Všestranní tvořivci",
-    desc: "Kreslíte a zároveň zpíváte, nebo šijete kostýmy a fotíte, a nechcete se škatulkovat do jednoho oboru.",
+    desc: "Kreslíš a zároveň zpíváš, nebo šiješ kostýmy a fotíš, a nechceš se škatulkovat do jednoho oboru.",
   },
 ];
 
@@ -86,7 +86,7 @@ export default function HomePage() {
                 Stát se umělcem VeVit Art
               </a>
               <a href="/list" className="text-cta">
-                Prohlédněte si naše umělce
+                Prohlédni si naše umělce
               </a>
             </div>
           </header>
@@ -99,9 +99,9 @@ export default function HomePage() {
         <div className="wrap grid">
           <div className="latest-head">
             <h2 className="title" id="artists-title">
-              Poznejte nové tváře
+              Poznej nové tváře
             </h2>
-            <p className="lede">Naši nejnovější členové komunity. Podívejte se, kdo se k nám přidal.</p>
+            <p className="lede">Naši nejnovější členové komunity. Podívej se, kdo se k nám přidal.</p>
             <a href="/list" className="text-cta">
               Zobrazit všechny umělce
             </a>
@@ -125,7 +125,7 @@ export default function HomePage() {
               </p>
               <p>
                 Právě teď je nás v komunitě pár. ART3MIS a Anelly, a průběžně hledáme další. Menší komunita
-                znamená, že se tu neztratíte: vaši práci uvidíme, propojíme vás s ostatními a pomůžeme vám najít
+                znamená, že se tu neztratíš: tvou práci uvidíme, propojíme tě s ostatními a pomůžeme ti najít
                 vlastní cestu.
               </p>
             </div>
@@ -150,7 +150,7 @@ export default function HomePage() {
         <div className="wrap">
           <div className="section-head">
             <h2 className="title" id="offer-title">
-              Co pro vás chystáme
+              Co nabízíme a chystáme
             </h2>
           </div>
 
@@ -209,7 +209,7 @@ export default function HomePage() {
         <div className="wrap grid">
           <div className="audience-head">
             <h2 className="title" id="audience-title">
-              Jste na správném místě, pokud…
+              Jsi na správném místě, pokud…
             </h2>
             <p className="lede">
               VeVit Art je otevřené pro každého, kdo tvoří. Nezáleží na úrovni zkušeností ani na oboru, důležitá je
@@ -239,7 +239,7 @@ export default function HomePage() {
               kteří se k zadání hodí, a pomůžeme spolupráci domluvit. Popište nám, co plánujete, a ozveme se.
             </p>
             <p className="prose">
-              Jste umělec a chcete se přidat? <a href="/stat-se-umelcem">Vyplňte přihlášku</a>.
+              Tvoříš a chceš se přidat? <a href="/stat-se-umelcem">Vyplň přihlášku</a>.
             </p>
             <ul className="channels">
               <li>

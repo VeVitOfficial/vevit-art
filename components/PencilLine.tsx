@@ -126,8 +126,7 @@ export default function PencilLine() {
       const rightSide = tip.x > width - margin;
       const outward = margin >= 100;
       const angle = (leftSide && outward) || (rightSide && !outward) ? -118 : -62;
-      const scale = width < 700 ? 0.65 : 1;
-      pencil.setAttribute("transform", `translate(${tip.x} ${tip.y}) rotate(${angle}) scale(${scale})`);
+      pencil.setAttribute("transform", `translate(${tip.x} ${tip.y}) rotate(${angle})`);
     }
 
     function tick() {

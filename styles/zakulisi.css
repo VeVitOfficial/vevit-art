@@ -11,7 +11,7 @@
 /* Filtry */
 .zk-filters { display: grid; gap: 14px; padding-block: 22px; border-block: 1px solid var(--rule-strong); margin-bottom: clamp(36px, 5vw, 56px); }
 .zk-filter { display: grid; grid-template-columns: 72px 1fr; align-items: center; gap: 12px; }
-.zk-filter-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); }
+.zk-filter-label { font-size: 0.875rem; font-weight: 500; color: var(--ink-faint); }
 .zk-pills { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .zk-pills a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1.5px solid var(--rule-strong); border-radius: 999px; font-size: 0.875rem; font-weight: 500; text-decoration: none; }
 .zk-pills a:hover { border-color: var(--ink); }
