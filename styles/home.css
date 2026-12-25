@@ -11,6 +11,8 @@
 .pencil-stroke { fill: none; stroke: var(--accent); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
 .pencil-stroke--grain { stroke-width: 1; opacity: 0.45; transform: translate(1.5px, 1.5px); }
 @media print { .pencil { display: none; } }
+/* Úzký okraj: tužka by ležela přes text a tlačítka, zůstává jen čára. */
+@media (max-width: 760px) { .pencil-tool { display: none; } }
 
 /* ---------- Přilepené tisky ---------- */
 .home .plate { position: relative; transition: rotate 0.35s var(--ease); }
@@ -19,7 +21,7 @@
   background: color-mix(in srgb, var(--accent) 26%, transparent); pointer-events: none;
 }
 .hero-sheet, .home .latest .plate, .home .about-figure {
-  padding: 10px 10px 14px; background: var(--paper-light);
+  padding: 12px 12px 16px; background: var(--paper-light);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.14), 0 18px 40px rgb(0 0 0 / 0.12);
 }
 .home .about-figure:hover { rotate: 0deg; }
@@ -44,7 +46,7 @@
 
 /* ---------- Nové tváře: nízký oddíl, vždy dva vedle sebe ---------- */
 .home #artists { padding-block: clamp(56px, 6vw, 80px); }
-.latest-head { grid-column: 1 / span 5; align-self: center; display: grid; gap: 14px; justify-items: start; }
+.latest-head { grid-column: 1 / span 5; align-self: center; display: grid; gap: 16px; justify-items: start; }
 .latest {
   grid-column: 7 / span 5; list-style: none; padding: 0;
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 3vw, 32px); align-items: start;
@@ -61,12 +63,10 @@
 
 /* ---------- Poznámky ---------- */
 .home .goal {
-  position: relative; margin-left: auto; rotate: -1.2deg; border: 0; background: var(--paper);
+  position: relative; margin-left: auto; rotate: -1.2deg; border: 0; background: var(--paper-light);
   padding: clamp(28px, 4vw, 48px) clamp(20px, 4vw, 48px);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 18px 40px rgb(0 0 0 / 0.1);
 }
-.home .goal-list li:nth-child(odd) { rotate: -2deg; }
-.home .goal-list li:nth-child(even) { rotate: 1.6deg; }
 
 /* Aktivní je narýsované plnou čarou, chystané zatím jen načrtnuté. */
 .home .ledger--planned { border-top-style: dashed; }
@@ -86,7 +86,7 @@
   /* Nabídka: dva bloky proti sobě. */
   .home .ledger-group:not(.ledger-group--planned) { margin-right: 14%; }
   .home .ledger-group--planned { margin-left: 18%; }
-  .home .vision { margin-left: 10%; }
+  .home .vision { margin-left: 18%; }
 
   /* Pro koho: cik-cak. */
   .home .audience { padding-bottom: 56px; }

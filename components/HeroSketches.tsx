@@ -176,7 +176,7 @@ export default function HeroSketches() {
           <PencilShape />
         </g>
       </svg>
-      <figcaption>Ať tvoříte cokoli, najde se tu pro vás místo.</figcaption>
+      <figcaption>Ať tvoříš cokoli, najde se tu pro tebe místo</figcaption>
     </figure>
   );
 }
