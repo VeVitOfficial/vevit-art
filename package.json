@@ -7,28 +7,37 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --test lib/"
+    "test": "node --test lib/",
+    "dev:cloudflare": "vite dev --port 3001",
+    "build:cloudflare": "vite build",
+    "start:cloudflare": "vite preview",
+    "deploy:cloudflare": "cf deploy --prebuilt"
   },
   "dependencies": {
     "@react-email/components": "^1.0.12",
     "@supabase/ssr": "^0.12.5",
     "@supabase/supabase-js": "^2.112.4",
-    "@vercel/analytics": "^2.0.1",
-    "@vercel/speed-insights": "^2.0.0",
-    "botid": "^1.5.15",
+    "@vinext/cloudflare": "^1.5.1",
     "next": "^15.1.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-email": "^6.9.2",
     "react-markdown": "^10.1.0",
+    "react-server-dom-webpack": "^19.3.1",
     "resend": "^6.22.1",
     "sharp": "^0.34.5",
+    "vinext": "^1.4.9",
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.3",
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "typescript": "^5.7.0"
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "cf": "^1.4.0",
+    "typescript": "^5.7.0",
+    "vite": "^8.4.6"
   }
 }

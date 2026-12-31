@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { artistsData } from "@/lib/artists";
 import { COLLAB_TYPES } from "@/lib/partner";
+import { getTurnstileToken, TURNSTILE_HEADER } from "@/lib/turnstile-client";
 
 /** Formulář pro firmy, které chtějí spolupracovat s VeVit Art a jeho umělci. */
 export default function PartnerForm() {
@@ -11,6 +12,7 @@ export default function PartnerForm() {
     state: "idle",
   });
   const [sending, setSending] = useState(false);
+  const turnstileRef = useRef<HTMLDivElement>(null);
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -27,9 +29,10 @@ export default function PartnerForm() {
     }
 
     try {
+      const token = await getTurnstileToken(turnstileRef.current, "partner");
       const res = await fetch("/api/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", [TURNSTILE_HEADER]: token },
         body: JSON.stringify({
           firma: fd.get("firma"),
           jmeno: fd.get("jmeno"),
@@ -129,6 +132,7 @@ export default function PartnerForm() {
           required
         />
       </div>
+      <div ref={turnstileRef} />
       <button type="submit" className="btn" id="partner-submit" disabled={sending} aria-busy={sending}>
         <span className="btn-label">{sending ? "Odesílám…" : "Odeslat poptávku"}</span>
       </button>

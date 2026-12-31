@@ -1,11 +1,12 @@
 import { z } from "zod";
-import { checkBotId } from "botid/server";
+import { verifyTurnstile } from "@/lib/turnstile";
+import { TURNSTILE_HEADER } from "@/lib/turnstile-client";
 import { getSession } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { isAllowedOrigin } from "@/lib/origin";
 import { ALLOWED_MIME, APPLY_BUCKET, MAX_FILE_BYTES, MAX_WORK_FILES } from "@/lib/apply";
 
-// Vercel funkce přijme max. 4,5 MB, proto soubory nejdou přes nás: vydáme podepsané
+// Velké soubory nejdou přes nás: vydáme podepsané
 // URL a prohlížeč je nahraje rovnou do soukromého Supabase bucketu.
 const schema = z.object({
   files: z
@@ -26,8 +27,7 @@ export async function POST(request: Request) {
   if (!isAllowedOrigin(request)) {
     return Response.json({ error: "Nepovolený původ" }, { status: 403 });
   }
-  const { isBot } = await checkBotId();
-  if (isBot) return Response.json({ error: "Přístup odepřen" }, { status: 403 });
+  if (!(await verifyTurnstile(request, request.headers.get(TURNSTILE_HEADER), "apply_upload"))) return Response.json({ error: "Přístup odepřen" }, { status: 403 });
   // Nahrávat smí jen přihlášený VeVit účtem (přihláška i úprava profilu).
   if (!(await getSession())) return Response.json({ error: "Přihlaste se VeVit účtem" }, { status: 401 });
 

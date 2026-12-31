@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Newsreader, Public_Sans } from "next/font/google";
 
-// Kořenový layout: jen <html>, <body>, písma webu, téma a analytika. Rám webu (navigace,
+// Kořenový layout: jen <html>, <body>, písma webu a téma. Rám webu (navigace,
 // patička, styly) přidává app/(web)/layout.tsx přes WebChrome, portfolia mají vlastní layout.
 
 // Písma self-hosted při buildu (next/font); latin-ext kvůli české diakritice.
@@ -20,8 +20,6 @@ const publicSans = Public_Sans({
   variable: "--font-sans",
   display: "swap",
 });
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const SITE_URL = "https://vevit.art";
 
@@ -55,8 +53,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body suppressHydrationWarning>
         {children}
-        <Analytics />
-        <SpeedInsights />
       </body>
     </html>
   );

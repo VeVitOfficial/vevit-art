@@ -1,0 +1,10 @@
+# Cloudflare: tyhle soubory jdou mimo Worker, hlavičky z next.config.ts se na ně nevztahují.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+  X-Content-Type-Options: nosniff
+  X-Robots-Tag: noai, noimageai
+  tdm-reservation: 1
+  tdm-policy: https://vevit.art/ai-policy
+/watermark/*
+  X-Content-Type-Options: nosniff
+  X-Robots-Tag: noindex

@@ -1,11 +1,11 @@
 // lib/ai-guard.ts
 // Rozpoznání AI robotů a skriptových stahovačů podle User-Agent.
 // Pozn.: User-Agent jde podvrhnout. Tohle zastaví roboty, kteří se
-// poctivě představí. Podvržené roboty chytá Vercel Firewall (Bot Management → AI Bots).
+// poctivě představí. Podvržené roboty chytá Cloudflare (Security → Bots → Block AI bots).
 // Seznam jednou za měsíc porovnej s https://github.com/ai-robots-txt/ai.robots.txt
 // a doplň sem i do public/robots.txt.
 //
-// Žádné importy z Node.js: soubor používá middleware.ts, které na Vercelu běží na Edge.
+// Žádné importy z Node.js: soubor používá middleware.ts.
 
 /** AI crawlery, asistenti a stahovače datových sad (porovnání bez ohledu na velikost písmen). */
 const AI_BOT_PATTERNS: RegExp[] = [

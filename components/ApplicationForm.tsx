@@ -14,6 +14,7 @@ import {
   type ArtistTypeId,
   type FileKind,
 } from "@/lib/apply";
+import { getTurnstileToken, TURNSTILE_HEADER } from "@/lib/turnstile-client";
 
 const IMAGE_ACCEPT = "image/jpeg,image/png,image/webp,image/gif";
 const WORK_ACCEPT = Object.keys(ALLOWED_MIME).join(",");
@@ -52,6 +53,7 @@ export default function ApplicationForm({ account }: Props) {
   const [status, setStatus] = useState<Status>({ text: "", state: "idle" });
   const [done, setDone] = useState<{ types: ArtistTypeId[]; email: string; confirmationSent: boolean } | null>(null);
   const firstTypeRef = useRef<HTMLInputElement>(null);
+  const turnstileRef = useRef<HTMLDivElement>(null);
   // Po prvním pokusu o odeslání jsou nevyplněná povinná pole červeně (styles: .apply-form.is-attempted).
   const [attempted, setAttempted] = useState(false);
   const typesMissing = attempted && types.length === 0;
@@ -77,9 +79,10 @@ export default function ApplicationForm({ account }: Props) {
     ];
     if (all.length === 0) return { applicationId: null, files: [] };
 
+    const token = await getTurnstileToken(turnstileRef.current, "apply_upload");
     const res = await fetch("/api/apply/upload", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", [TURNSTILE_HEADER]: token },
       body: JSON.stringify({ files: all.map(({ file, kind }) => ({ kind, type: file.type, size: file.size })) }),
     });
     if (!res.ok) throw new Error("upload-prepare");
@@ -138,9 +141,10 @@ export default function ApplicationForm({ account }: Props) {
     try {
       const uploaded = await uploadFiles();
       setProgress("Odesílám přihlášku…");
+      const token = await getTurnstileToken(turnstileRef.current, "apply");
       const res = await fetch("/api/apply", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", [TURNSTILE_HEADER]: token },
         body: JSON.stringify({
           nick: text("nick"),
           jmeno: text("jmeno"),
@@ -440,6 +444,7 @@ export default function ApplicationForm({ account }: Props) {
         </label>
       </fieldset>
 
+      <div ref={turnstileRef} />
       <button type="submit" className="btn" disabled={sending} aria-busy={sending} onClick={markAttempt}>
         <span className="btn-label">{sending ? progress || "Odesílám…" : "Odeslat přihlášku"}</span>
       </button>
