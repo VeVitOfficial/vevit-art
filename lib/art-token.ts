@@ -5,7 +5,7 @@
 //
 // Potřebuje proměnnou prostředí ART_TOKEN_SECRET (min. 32 náhodných znaků):
 //   openssl rand -base64 48
-//   vercel env add ART_TOKEN_SECRET
+//   (uložit na Cloudflare jako Secret)
 
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";

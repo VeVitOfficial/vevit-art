@@ -1,5 +1,5 @@
 // middleware.ts: tvrdá blokace AI robotů (HTTP 403), i když robots.txt ignorují.
-// Na Vercelu běží jako Edge Function, proto smí importovat jen kód bez Node.js
+// Smí importovat jen kód bez Node.js
 // závislostí (žádné @supabase/ssr ani node:*), viz lib/ai-guard.ts.
 
 import { NextResponse, type NextRequest } from "next/server";

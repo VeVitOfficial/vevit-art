@@ -8,10 +8,9 @@
 // obsahu v účtu (vrací se jen cesta a rozměry).
 
 import { randomUUID } from "node:crypto";
-import sharp from "sharp";
 import { APPLY_BUCKET } from "@/lib/apply";
 import { ART_BUCKET, ART_ORIGINALS_BUCKET } from "@/lib/art-path";
-import { processArtworkWithSize } from "@/lib/process-artwork";
+import { processUpload } from "@/lib/process-artwork";
 import { verifyProcessRequest } from "@/lib/portfolio/process-request";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -21,7 +20,6 @@ export const maxDuration = 30;
 
 const MAX_BYTES = 10 * 1024 * 1024;
 const MIME: Record<string, string> = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" };
-const FORMATS = new Set(["jpeg", "png", "webp"]);
 
 function reply(body: unknown, status = 200) {
   return Response.json(body, { status, headers: { "cache-control": "no-store" } });
@@ -55,14 +53,11 @@ export async function POST(request: Request) {
   const input = Buffer.from(await file.arrayBuffer());
   let out: { data: Buffer; width: number; height: number };
   try {
-    // Formát podle obsahu, ne podle přípony (např. SVG přejmenované na .jpg se odmítne).
-    const meta = await sharp(input, { limitInputPixels: 100_000_000 }).metadata();
-    if (!meta.format || !FORMATS.has(meta.format)) throw new Error(`format ${meta.format}`);
     const content = (row.content ?? {}) as { name?: unknown };
     const artist = typeof content.name === "string" && content.name.trim() ? content.name.trim() : nick;
-    out = await processArtworkWithSize(input, { artist, watermark: row.protected !== false });
+    out = await processUpload(input, { artist, watermark: row.protected !== false, origin: new URL(request.url).origin });
   } catch (e) {
-    console.error("[portfolio/process] sharp", e instanceof Error ? e.message : e);
+    console.error("[portfolio/process] image", e instanceof Error ? e.message : e);
     await removeTmp();
     return reply({ error: "Obrázek se nepodařilo zpracovat. Nahrajte prosím JPG, PNG nebo WEBP." }, 422);
   }

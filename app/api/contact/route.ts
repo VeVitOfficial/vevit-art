@@ -6,7 +6,8 @@ import { getArtistContactEmail } from "@/lib/artist-contact";
 import PartnerInquiryTemplate from "@/emails/partner-inquiry-template";
 import { COLLAB_TYPES } from "@/lib/partner";
 import { isAllowedOrigin } from "@/lib/origin";
-import { checkBotId } from "botid/server";
+import { verifyTurnstile } from "@/lib/turnstile";
+import { TURNSTILE_HEADER } from "@/lib/turnstile-client";
 import { saveOffer } from "@/lib/db";
 import PortfolioInquiryTemplate from "@/emails/portfolio-inquiry-template";
 
@@ -63,11 +64,10 @@ export async function POST(request: Request) {
 
   const { jmeno, email, zprava } = parsed.data;
 
-  // BotID jen pro formulář firem: statická portfolia v /public nemají BotID skript
-  // (a dotaz z portfolia jde vždy jen danému umělci, ne na libovolnou adresu).
+  // Turnstile jen pro formulář firem: dotaz z portfolia jde vždy jen danému umělci,
+  // ne na libovolnou adresu.
   if (parsed.data.source === "partner") {
-    const { isBot } = await checkBotId();
-    if (isBot) return Response.json({ error: "Přístup odepřen" }, { status: 403 });
+    if (!(await verifyTurnstile(request, request.headers.get(TURNSTILE_HEADER), "partner"))) return Response.json({ error: "Přístup odepřen" }, { status: 403 });
   }
 
   // Portfolio: doručit PŘÍMO umělci (e-mail z server-only mapy, nikdy od klienta)

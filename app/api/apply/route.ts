@@ -1,5 +1,6 @@
 import { createElement } from "react";
-import { checkBotId } from "botid/server";
+import { verifyTurnstile } from "@/lib/turnstile";
+import { TURNSTILE_HEADER } from "@/lib/turnstile-client";
 import { getResend } from "@/lib/resend";
 import { getSession, requestArtistRank } from "@/lib/auth";
 import { isAllowedOrigin } from "@/lib/origin";
@@ -12,14 +13,13 @@ import ApplicationConfirmationTemplate from "@/emails/application-confirmation-t
 /**
  * POST /api/apply — přihláška „Stát se umělcem“.
  * Jen pro přihlášené VeVit účtem: potvrzení jde na e-mail účtu, ne na adresu z formuláře,
- * takže formulář nejde zneužít k posílání e-mailů cizím lidem. Navíc BotID.
+ * takže formulář nejde zneužít k posílání e-mailů cizím lidem. Navíc Turnstile.
  */
 export async function POST(request: Request) {
   if (!isAllowedOrigin(request)) {
     return Response.json({ error: "Nepovolený původ" }, { status: 403 });
   }
-  const { isBot } = await checkBotId();
-  if (isBot) return Response.json({ error: "Přístup odepřen" }, { status: 403 });
+  if (!(await verifyTurnstile(request, request.headers.get(TURNSTILE_HEADER), "apply"))) return Response.json({ error: "Přístup odepřen" }, { status: 403 });
 
   const user = await getSession();
   if (!user) return Response.json({ error: "Přihlaste se VeVit účtem" }, { status: 401 });

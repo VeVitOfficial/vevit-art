@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://vevit.art/zpracovani-osobnich-udaju" },
 };
 
-const UPDATED = "13. 12. 2026";
+const UPDATED = "31. 12. 2026";
 
 export default function PrivacyPage() {
   return (
@@ -75,8 +75,8 @@ export default function PrivacyPage() {
           <p>Pro provoz webu využíváme tyto zpracovatele, kteří s údaji smí nakládat jen podle našich pokynů:</p>
           <ul>
             <li>
-              <strong>Vercel Inc.</strong> provoz webu, ochrana formulářů proti botům a anonymní statistiky návštěvnosti
-              bez cookies (USA).
+              <strong>Cloudflare, Inc.</strong> provoz webu, ochrana formulářů proti botům (Turnstile) a úprava
+              nahraných obrázků (USA, servery po celém světě).
             </li>
             <li>
               <strong>Supabase</strong> databáze přihlášek, profilů a nabídek a úložiště nahraných souborů, servery v EU

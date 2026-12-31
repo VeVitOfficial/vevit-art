@@ -13,20 +13,14 @@
 // Použití: scripts/publish-art.mjs (zpracuje soubory a nahraje je do bucketů "art"
 // a "art-originals") a app/api/portfolio/process (obrázky, které umělci nahrají v účtu). Bez `import "server-only"`, aby šel modul spustit i v Node
 // mimo Next.js; do klienta se stejně nedostane, sharp v prohlížeči nefunguje.
+//
+// Na Cloudflare sharp neběží: vite.config.mts tam tenhle modul nahradí souborem process-artwork.cloudflare.ts.
 
 import sharp from "sharp";
+import { buildXmp, escapeXml } from "./artwork-xmp.ts";
 
 const MAX_EDGE = 1600;
 const WATERMARK_OPACITY = 0.14; // 0.10–0.20; vyšší = viditelnější a odolnější
-
-function escapeXml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
 
 function watermarkTile(artist: string): Buffer {
   const text = escapeXml(`© ${artist} · vevit.art`);
@@ -39,28 +33,6 @@ function watermarkTile(artist: string): Buffer {
   </g>
 </svg>`;
   return Buffer.from(svg);
-}
-
-function buildXmp(artist: string, year: number): string {
-  const a = escapeXml(artist);
-  const rights = `© ${year} ${a}. Všechna práva vyhrazena. Použití pro trénování AI a vytěžování dat je zakázáno.`;
-  return `<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>
-<x:xmpmeta xmlns:x="adobe:ns:meta/">
-  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
-    <rdf:Description rdf:about=""
-        xmlns:dc="http://purl.org/dc/elements/1.1/"
-        xmlns:xmpRights="http://ns.adobe.com/xap/1.0/rights/"
-        xmlns:plus="http://ns.useplus.org/ldf/xmp/1.0/">
-      <dc:creator><rdf:Seq><rdf:li>${a}</rdf:li></rdf:Seq></dc:creator>
-      <dc:rights><rdf:Alt><rdf:li xml:lang="x-default">${rights}</rdf:li></rdf:Alt></dc:rights>
-      <xmpRights:Marked>True</xmpRights:Marked>
-      <xmpRights:WebStatement>https://vevit.art/ai-policy</xmpRights:WebStatement>
-      <xmpRights:UsageTerms><rdf:Alt><rdf:li xml:lang="x-default">${rights}</rdf:li></rdf:Alt></xmpRights:UsageTerms>
-      <plus:DataMining>http://ns.useplus.org/ldf/vocab/DMI-PROHIBITED</plus:DataMining>
-    </rdf:Description>
-  </rdf:RDF>
-</x:xmpmeta>
-<?xpacket end="w"?>`;
 }
 
 export async function processArtwork(
@@ -106,4 +78,16 @@ export async function processArtworkWithSize(
   const { width, height } = await sharp(data).metadata();
   if (!width || !height) throw new Error("Obrázek nemá rozměry.");
   return { data, width, height };
+}
+
+const UPLOAD_FORMATS = new Set(["jpeg", "png", "webp"]);
+
+/** Soubor od umělce: formát se pozná podle obsahu, ne podle přípony (např. SVG přejmenované na .jpg se odmítne). */
+export async function processUpload(
+  input: Buffer,
+  opts: { artist: string; watermark?: boolean; origin: string },
+): Promise<{ data: Buffer; width: number; height: number }> {
+  const { format } = await sharp(input, { limitInputPixels: 100_000_000 }).metadata();
+  if (!format || !UPLOAD_FORMATS.has(format)) throw new Error(`format ${format}`);
+  return processArtworkWithSize(input, opts);
 }

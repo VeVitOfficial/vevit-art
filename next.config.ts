@@ -11,7 +11,6 @@ const nextConfig: NextConfig = {
     return [
       {
         // Strojově čitelná výhrada vytěžování dat na každé odpovědi webu (vč. souborů z /public).
-        // X-Frame-Options: SAMEORIGIN nastavuje vercel.json.
         source: "/:path*",
         headers: [
           { key: "X-Robots-Tag", value: "noai, noimageai" },
@@ -20,6 +19,9 @@ const nextConfig: NextConfig = {
           { key: "tdm-policy", value: AI_POLICY_URL },
           // Cizí weby nesmí vevit.art vkládat do iframe. 'self' kvůli popupu s portfoliem.
           { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],
       },
       // Zákulisí je jen pro umělce: nic z něj do vyhledávačů ani k AI (pozdější pravidlo přepíše hlavičku výše).
