@@ -1,5 +1,5 @@
 import LogoutButton from "@/components/LogoutButton";
-import { accountUrl } from "@/lib/auth";
+import { currentPath } from "@/lib/auth";
 import type { PortalAccess } from "@/lib/zakulisi/access";
 
 const LockIcon = () => (
@@ -12,10 +12,11 @@ const LockIcon = () => (
 );
 
 /** Co uvidí ten, kdo do Zákulisí nemůže: nepřihlášený, bez ranku, nebo když vevit.cz neodpovídá. */
-export default function PortalLocked({ access, next }: { access: Exclude<PortalAccess, { state: "ok" }>; next: string }) {
+export default async function PortalLocked({ access, next }: { access: Exclude<PortalAccess, { state: "ok" }>; next: string }) {
   if (access.state === "anon") {
-    const start = `/api/auth/sso/start?next=${encodeURIComponent(next)}`;
-    const dev = process.env.NODE_ENV === "development" ? `/api/auth/dev?next=${encodeURIComponent(next)}` : null;
+    const q = encodeURIComponent(await currentPath(next));
+    const start = `/api/auth/sso/start?next=${q}`;
+    const dev = process.env.NODE_ENV === "development" ? `/api/auth/dev?next=${q}` : null;
     return (
       <section className="zk-locked" aria-labelledby="zk-locked-title">
         <LockIcon />
@@ -33,9 +34,7 @@ export default function PortalLocked({ access, next }: { access: Exclude<PortalA
         <p className="small">
           Ještě nejste umělcem VeVit Art? <a href="/stat-se-umelcem">Podejte přihlášku</a>, přístup se vám otevře hned
           po odeslání. Nemáte VeVit účet?{" "}
-          <a href={`${accountUrl()}/account/register`} target="_blank" rel="noopener noreferrer">
-            Založte si ho na vevit.cz<span className="sr-only"> (otevře se v novém okně)</span>
-          </a>
+          <a href={`/api/auth/sso/start?register=1&next=${q}`}>Založte si ho na vevit.cz</a>
           .
         </p>
         {dev && (
