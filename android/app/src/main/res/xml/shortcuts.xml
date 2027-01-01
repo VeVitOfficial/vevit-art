@@ -1,0 +1,8 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="platno" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_draw">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="art.vevit.atelier" android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="https://vevit.art/atelier/platno" />
+    </shortcut>
+    <shortcut android:shortcutId="komunita" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/shortcut_chat">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="art.vevit.atelier" android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity" android:data="https://vevit.art/atelier/komunita" />
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,36 @@
+plugins { id "com.android.application" version "8.13.2" }
+
+// Podpis: cesta ke klíči a heslo přijdou z prostředí, do repa nepatří (viz README).
+def keyFile = System.getenv("ATELIER_KEYSTORE")
+
+android {
+    namespace "art.vevit.atelier"
+    compileSdk 36
+    defaultConfig {
+        applicationId "art.vevit.atelier"
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName "1.0"
+    }
+    if (keyFile) {
+        signingConfigs {
+            release {
+                storeFile file(keyFile)
+                storePassword System.getenv("ATELIER_KEYSTORE_PASSWORD")
+                keyAlias "atelier"
+                keyPassword System.getenv("ATELIER_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
+            if (keyFile) signingConfig signingConfigs.release
+        }
+    }
+}
+
+dependencies { implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.8.0" }
