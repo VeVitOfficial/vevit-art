@@ -1,17 +1,28 @@
-plugins { id "com.android.application" version "8.13.2" }
+plugins {
+    id "com.android.application"
+    id "org.jetbrains.kotlin.plugin.compose"
+}
 
 // Podpis: cesta ke klíči a heslo přijdou z prostředí, do repa nepatří (viz README).
 def keyFile = System.getenv("ATELIER_KEYSTORE")
+// Adresa webu: při vývoji jde přepsat, např. -Pweb=http://localhost:3000
+def web = providers.gradleProperty("web").getOrElse("https://vevit.art")
 
 android {
     namespace "art.vevit.atelier"
     compileSdk 36
     defaultConfig {
         applicationId "art.vevit.atelier"
-        minSdk 24
+        minSdk 26
         targetSdk 36
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "2.0"
+        ndk { abiFilters "arm64-v8a", "armeabi-v7a", "x86_64" }
+        buildConfigField "String", "WEB", "\"https://vevit.art\""
+    }
+    buildFeatures {
+        compose true
+        buildConfig true
     }
     if (keyFile) {
         signingConfigs {
@@ -24,13 +35,78 @@ android {
         }
     }
     buildTypes {
+        // Vývojová verze se nainstaluje vedle vydané a ničeho se v ní nedotkne.
+        debug {
+            applicationIdSuffix ".dev"
+            buildConfigField "String", "WEB", "\"$web\""
+        }
         release {
             minifyEnabled true
             shrinkResources true
-            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt")
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard.pro"
             if (keyFile) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation platform("androidx.compose:compose-bom:2024.12.01")
+    implementation "androidx.compose.foundation:foundation"
+    implementation "androidx.activity:activity-compose:1.9.3"
+    implementation "androidx.core:core-ktx:1.15.0"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0"
+    testImplementation "junit:junit:4.13.2"
+    testImplementation "org.json:json:20240303"
+}
+
+// ---------- Jádro kreslení v Rustu (../jadro) ----------
+abstract class RustBuild extends DefaultTask {
+    @Internal abstract DirectoryProperty getCrate()
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getSources()
+    @Input abstract MapProperty<String, String> getAbis()
+    @Input abstract Property<String> getNdk()
+    @Input abstract Property<Integer> getMinSdk()
+    @OutputDirectory abstract DirectoryProperty getOut()
+    @Inject abstract ExecOperations getRunner()
+
+    @TaskAction void build() {
+        def host = System.getProperty("os.name").toLowerCase().contains("mac") ? "darwin-x86_64" : "linux-x86_64"
+        def bin = "${ndk.get()}/toolchains/llvm/prebuilt/$host/bin"
+        abis.get().each { abi, target ->
+            def clang = "$bin/${target.replace('armv7-', 'armv7a-')}${minSdk.get()}-clang"
+            def key = "CARGO_TARGET_" + target.toUpperCase().replace("-", "_")
+            runner.exec {
+                workingDir crate.get().asFile
+                environment "${key}_LINKER", clang
+                // Stránky po 16 kB vyžadují nové telefony s Androidem 15 a novějším.
+                environment "${key}_RUSTFLAGS", "-C link-arg=-Wl,-z,max-page-size=16384"
+                commandLine "cargo", "build", "--release", "--lib", "--locked", "--target", target
+            }
+            def dir = new File(out.get().asFile, abi)
+            dir.mkdirs()
+            java.nio.file.Files.copy(
+                new File(crate.get().asFile, "target/$target/release/libatelier_jadro.so").toPath(),
+                new File(dir, "libatelier_jadro.so").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
         }
     }
 }
 
-dependencies { implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.8.0" }
+def ndkPath = providers.environmentVariable("ANDROID_NDK_HOME").orElse(providers.provider {
+    def all = new File(androidComponents.sdkComponents.sdkDirectory.get().asFile, "ndk").listFiles()?.sort { it.name }
+    if (!all) throw new GradleException("Chybí Android NDK. Nainstaluj ho v SDK Manageru, nebo nastav ANDROID_NDK_HOME.")
+    all.last().path
+})
+def rust = tasks.register("jadro", RustBuild) {
+    crate = rootProject.layout.projectDirectory.dir("jadro")
+    sources.from(fileTree(rootProject.file("jadro")) { include "src/**", "Cargo.toml", "Cargo.lock" })
+    abis = ["arm64-v8a": "aarch64-linux-android", "armeabi-v7a": "armv7-linux-androideabi", "x86_64": "x86_64-linux-android"]
+    ndk = ndkPath
+    minSdk = 26
+}
+androidComponents.onVariants(androidComponents.selector().all()) { variant ->
+    variant.sources.jniLibs.addGeneratedSourceDirectory(rust) { it.out }
+}

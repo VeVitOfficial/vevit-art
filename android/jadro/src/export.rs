@@ -228,13 +228,13 @@ pub fn write_psd(doc: &Doc, scale: f64, out: &mut impl Write) -> io::Result<()> 
         let mut extra = vec![0u8; 8];
         extra.push(plain.len() as u8);
         extra.extend_from_slice(&plain);
-        while extra.len() % 4 != 0 {
+        while !extra.len().is_multiple_of(4) {
             extra.push(0);
         }
         let units: Vec<u16> = name.encode_utf16().collect();
         let mut luni = (units.len() as u32).to_be_bytes().to_vec();
         units.iter().for_each(|u| luni.extend_from_slice(&u.to_be_bytes()));
-        while luni.len() % 4 != 0 {
+        while !luni.len().is_multiple_of(4) {
             luni.push(0);
         }
         extra.extend_from_slice(b"8BIMluni");

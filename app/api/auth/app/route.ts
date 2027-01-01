@@ -17,17 +17,18 @@ export async function GET(request: Request) {
   const challenge = url.searchParams.get("challenge") ?? "";
   if (!CHALLENGE_PATTERN.test(challenge)) return json({ error: "Neplatný požadavek." }, 400);
 
+  // Vývojová verze aplikace má vlastní název balíčku; produkční web ji nepustí.
+  const dev = process.env.NODE_ENV === "development" && url.searchParams.get("dev") === "1";
+
   // Kód dostane jen přihlášení z prohlížeče. Aplikace by si jinak svým tokenem vydávala nové
   // přihlášení pořád dokola a limit 90 dní by neplatil.
   const user = await getSession();
   if (!user || user.app !== undefined || request.headers.has("authorization")) {
     const start = new URL("/api/auth/sso/start", request.url);
-    start.searchParams.set("next", `/api/auth/app?challenge=${challenge}`);
+    start.searchParams.set("next", `/api/auth/app?challenge=${challenge}${dev ? "&dev=1" : ""}`);
     return NextResponse.redirect(start, { status: 302, headers: { "Cache-Control": "no-store" } });
   }
 
-  // Vývojová verze aplikace má vlastní název balíčku; produkční web ji nepustí.
-  const dev = process.env.NODE_ENV === "development" && url.searchParams.get("dev") === "1";
   const code = issueAppCode(user, challenge);
   const intent = `intent://prihlaseni?code=${code}#Intent;scheme=vevit-atelier;package=${PACKAGE}${dev ? ".dev" : ""};end`;
   // Kód je base64url s tečkou, v HTML ani v adrese není co escapovat.
