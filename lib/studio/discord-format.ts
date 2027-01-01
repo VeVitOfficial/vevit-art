@@ -21,7 +21,7 @@ const CDN = "https://cdn.discordapp.com";
 export const SNOWFLAKE = /^[0-9]{15,22}$/;
 
 /** Přípona jména u zpráv z aplikace: nikdo se tak nemůže vydávat za moderátora serveru. */
-export const STUDIO_SUFFIX = " · VeVit Studio";
+export const STUDIO_SUFFIX = " · VeVit Ateliér";
 
 /** Jméno pro webhook. Discord odmítá jména se slovy „discord“ a „clyde“ a delší než 80 znaků. */
 export function webhookName(name: string): string {

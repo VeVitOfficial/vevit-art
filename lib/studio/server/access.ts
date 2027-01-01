@@ -14,7 +14,7 @@ export async function requireArtist(
   const access = await getPortalAccess();
   if (access.state === "anon") return no("Přihlaš se prosím VeVit účtem.", 401);
   if (access.state === "unavailable") return no("Přístup teď nejde ověřit. Zkus to za chvíli.", 503);
-  if (access.state === "denied") return no("Studio je jen pro umělce VeVit Art.", 403);
+  if (access.state === "denied") return no("Ateliér je jen pro umělce VeVit Art.", 403);
   if (opts.admin && !access.admin) return no("Jen pro správu VeVit Art.", 403);
   return { ok: true, access };
 }

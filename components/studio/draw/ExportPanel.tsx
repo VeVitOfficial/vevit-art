@@ -74,7 +74,7 @@ export default function ExportPanel({ doc, artist, canGallery }: { doc: Doc; art
     if (!put.ok) throw new Error("Kresbu se nepodařilo nahrát.");
     const r = await api<{ path: string; width: number; height: number; url: string }>("/api/studio/portfolio/process", { method: "POST", body: { path: up.path } });
     sessionStorage.setItem(PENDING, JSON.stringify({ ...r, alt: doc.title }));
-    location.href = "/studio/portfolio#gallery";
+    location.href = "/atelier/portfolio#gallery";
   });
 
   const film = () => run("Nahrávám video…", async () => {

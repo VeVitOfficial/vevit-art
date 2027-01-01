@@ -100,7 +100,7 @@ export async function setChannel(id: string, want: { enabled: boolean; canWrite:
   if (!channel) return "missing";
   let hook = { webhook_id: row?.webhook_id ?? null, webhook_token: row?.webhook_token ?? null };
   if (want.canWrite && !hook.webhook_token) {
-    const w = await call<{ id: string; token: string }>(`/channels/${id}/webhooks`, { method: "POST", body: { name: "VeVit Studio" } });
+    const w = await call<{ id: string; token: string }>(`/channels/${id}/webhooks`, { method: "POST", body: { name: "VeVit Ateliér" } });
     hook = { webhook_id: w.id, webhook_token: w.token };
   }
   const { error } = await db.upsert({ channel_id: id, name: channel.name, position: channel.position, can_write: want.canWrite, ...hook }, { onConflict: "channel_id" });

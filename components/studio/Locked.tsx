@@ -2,17 +2,17 @@ import LogoutButton from "@/components/LogoutButton";
 import { accountUrl } from "@/lib/auth";
 import type { PortalAccess } from "@/lib/zakulisi/access";
 
-/** Vstup do Studia pro toho, kdo zatím dovnitř nemůže. */
+/** Vstup do Ateliéru pro toho, kdo zatím dovnitř nemůže. */
 export default function Locked({ access, next }: { access: Exclude<PortalAccess, { state: "ok" }>; next: string }) {
   const q = encodeURIComponent(next);
   return (
     <main className="lk">
       <div className="lk-text">
-        <p className="wordmark">VeVit <span>Studio</span></p>
+        <p className="wordmark">VeVit <span>Ateliér</span></p>
         {access.state === "anon" && (
           <>
             <h1 className="title">Kresli, ukazuj a mluv s ostatními z jedné aplikace</h1>
-            <p>Studio je pro umělce VeVit Art. Přihlas se stejným VeVit účtem jako na vevit.cz.</p>
+            <p>Ateliér je pro umělce VeVit Art. Přihlas se stejným VeVit účtem jako na vevit.cz.</p>
             <a className="btn" href={`/api/auth/sso/start?next=${q}`}>Přihlásit se VeVit účtem</a>
             <p className="small">Ještě nejsi v VeVit Art? <a href="/stat-se-umelcem">Podej přihlášku</a>, přístup dostaneš hned po odeslání. Nemáš účet? <a href={`${accountUrl()}/account/register`}>Založ si ho na vevit.cz</a>.</p>
             {process.env.NODE_ENV === "development" && <p className="small">Vývoj: <a href={`/api/auth/dev?next=${q}`}>přihlásit testovacím účtem</a></p>}

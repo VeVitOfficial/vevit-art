@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Barvy" };
 
 export default function ColorsPage() {
-  return studioPage("/studio/barvy", async () => (
+  return studioPage("/atelier/barvy", async () => (
     <>
       <header className="sh-head"><h1 className="title">Barvy</h1></header>
       <ColorLab />

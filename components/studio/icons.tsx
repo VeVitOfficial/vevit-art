@@ -1,4 +1,4 @@
-// Ikony Studia: jedna sada, 24 × 24, obrys v barvě textu.
+// Ikony Ateliéru: jedna sada, 24 × 24, obrys v barvě textu.
 
 const PATHS = {
   home: "M4 11l8-7 8 7v9h-5v-6H9v6H4z",

@@ -57,7 +57,7 @@ export default function RecentDrawings({ uid, limit, manage }: { uid: string; li
         <ul className="dw">
           {shown.map((d) => (
             <li key={d.id}>
-              <a href={`/studio/platno?id=${d.id}`}>
+              <a href={`/atelier/platno?id=${d.id}`}>
                 <span className="dw-thumb">{d.thumb ? <img src={d.thumb} alt="" draggable={false} /> : <Icon name="draw" size={28} />}</span>
                 <strong>{d.title}</strong>
                 <small>{new Intl.DateTimeFormat("cs-CZ", { day: "numeric", month: "numeric", year: "numeric" }).format(d.updated)}{manage && ` · ${{ both: "v účtu", device: "jen v zařízení", account: "v účtu" }[d.where]}`}</small>

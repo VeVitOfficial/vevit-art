@@ -22,11 +22,12 @@ Workers Builds: Build command `npm run build:cloudflare`, Deploy command `npm ru
 - **Obrázky:** místo `sharp` je zpracuje Cloudflare Images (`lib/process-artwork.cloudflare.ts`), zdarma 5 000 různých
   úprav měsíčně. Vodoznak jde ověřit jen na skutečném Cloudflare, místní simulátor ho neumí.
 
-## VeVit Studio
+## VeVit Ateliér
 
-Aplikace pro umělce na `/studio`: kreslení, portfolio, Zákulisí a Discord. Jde nainstalovat na plochu telefonu i tabletu
+Aplikace pro umělce na `/atelier`: kreslení, portfolio, Zákulisí a Discord. Jde nainstalovat na plochu telefonu i tabletu
 (v prohlížeči „Přidat na plochu“). Přístup má stejný jako Zákulisí: přihlášený VeVit účet, který podal přihlášku.
 
+- V kódu a databázi zůstal pracovní název `studio`, uživatel ho nikde nevidí.
 - Kód: `app/(studio)`, `components/studio`, `lib/studio`, `app/api/studio`, vzhled `styles/studio.css`.
 - Databáze: `supabase/migrations/0013_studio.sql` (nové tabulky a soukromý bucket `studio-drawings`, nic stávajícího nemění).
   Bez ní jde kreslit a ukládat do zařízení, ale ne do účtu.

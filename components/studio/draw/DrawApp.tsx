@@ -77,7 +77,7 @@ export default function DrawApp({ uid, artist, canGallery }: Props) {
         <canvas ref={canvas} className="dr-canvas" />
         <canvas ref={overlay} className="dr-overlay" aria-label="Plátno" />
       </div>
-      {fatal ? <div className="dr-fatal" role="alert"><p>{fatal}</p><a className="st-btn" href="/studio/kresby">Zpět na kresby</a></div>
+      {fatal ? <div className="dr-fatal" role="alert"><p>{fatal}</p><a className="st-btn" href="/atelier/kresby">Zpět na kresby</a></div>
         : engine ? <Workspace engine={engine} canvas={canvas} uid={uid} artist={artist} canGallery={canGallery} /> : <p className="dr-loading">Otevírám plátno…</p>}
     </div>
   );
@@ -136,7 +136,7 @@ function Workspace({ engine, canvas, uid, artist, canGallery }: Props & { engine
     <div className="dr-ui" data-left={settings.leftHanded || undefined}>
       <header className="dr-top">
         <div className="dr-group">
-          <a className="st-icon" href="/studio/kresby" aria-label="Zpět na kresby" onClick={(e) => { e.preventDefault(); void saving.flush().then(() => { location.href = "/studio/kresby"; }); }}><Icon name="back" /></a>
+          <a className="st-icon" href="/atelier/kresby" aria-label="Zpět na kresby" onClick={(e) => { e.preventDefault(); void saving.flush().then(() => { location.href = "/atelier/kresby"; }); }}><Icon name="back" /></a>
           <input className="dr-title" aria-label="Název kresby" value={doc.title} maxLength={120} onChange={(e) => engine.patch({ title: e.target.value })} onBlur={() => { if (!doc.title.trim()) engine.patch({ title: "Bez názvu" }); }} />
           <span className="dr-saved" role="status">{{ saved: "Uloženo", saving: "Ukládám…", device: "Jen v zařízení", error: "Neuloženo!" }[saving.state]}</span>
         </div>
@@ -185,7 +185,7 @@ function Workspace({ engine, canvas, uid, artist, canGallery }: Props & { engine
                 <div className="st-menu-timer"><span>Skica na čas</span>{[1, 2, 5, 10, 25].map((m) => <button key={m} type="button" className="st-chip" onClick={() => { setTimer(m); setPanel(null); }}>{m} min</button>)}</div>
                 <button type="button" onClick={() => setPanel("versions")}><Icon name="undo" /> Předchozí verze</button>
                 <button type="button" onClick={() => setPanel("settings")}><Icon name="settings" /> Pero, gesta a nastavení</button>
-                <button type="button" onClick={() => { void saving.flush().then(() => { location.href = "/studio/platno"; }); }}><Icon name="plus" /> Nová kresba</button>
+                <button type="button" onClick={() => { void saving.flush().then(() => { location.href = "/atelier/platno"; }); }}><Icon name="plus" /> Nová kresba</button>
               </div>
             )}
           </div>
@@ -217,7 +217,7 @@ function useSaving(engine: Engine, uid: string, say: (t: string) => void) {
         const doc = engine.doc;
         await saveLocal(doc, uid, await thumbnail(doc).catch(() => undefined));
         // Nová kresba dostane adresu: obnovení stránky otevře ji, ne prázdné plátno.
-        const url = `/studio/platno?id=${doc.id}`;
+        const url = `/atelier/platno?id=${doc.id}`;
         if (alive && location.pathname + location.search !== url) history.replaceState(null, "", url);
         set("device");
       }).catch((e) => {
@@ -241,7 +241,7 @@ function useSaving(engine: Engine, uid: string, say: (t: string) => void) {
         if (r === "conflict") {
           const copy = await forkLocal(engine.doc, uid);
           engine.doc = { ...engine.doc, id: copy.id, title: copy.title };
-          history.replaceState(null, "", `/studio/platno?id=${copy.id}`);
+          history.replaceState(null, "", `/atelier/platno?id=${copy.id}`);
           say("Kresba se mezitím změnila na jiném zařízení. Tahle verze se uložila jako kopie.");
           dirty = true;
           changed();
