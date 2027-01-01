@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Zákulisí" };
 const STATUS = { pending: "čeká na schválení", approved: "zveřejněno", rejected: "zamítnuto", hidden: "skryto" };
 
 export default function StudioBackstage() {
-  return studioPage("/studio/zakulisi", async ({ user, admin }) => {
+  return studioPage("/atelier/zakulisi", async ({ user, admin }) => {
     const [guides, tips, mine, marks] = await Promise.all([
       listGuides({ includeDrafts: admin }), listTips({ status: "approved", limit: 60 }), listMyTips(user.uid), guideMarks(user.uid),
     ]);

@@ -43,7 +43,7 @@ function Message({ m, grouped, canWrite, onReply, onReact, onDelete }: {
       {!grouped && (m.author.avatar ? <img className="ch-avatar" src={m.author.avatar} alt="" /> : <span className="ch-avatar" aria-hidden="true">{Array.from(m.author.name)[0]?.toUpperCase()}</span>)}
       <div className="ch-body">
         {m.reply && <p className="ch-reply"><Icon name="reply" size={14} /> <strong>{m.reply.author}</strong> {m.reply.text}</p>}
-        {!grouped && <p className="ch-by"><strong>{m.author.name}</strong>{m.author.fromStudio && <span>ze Studia</span>}{m.author.bot && <span>bot</span>}<time dateTime={m.at}>{time.format(new Date(m.at))}</time></p>}
+        {!grouped && <p className="ch-by"><strong>{m.author.name}</strong>{m.author.fromStudio && <span>z Ateliéru</span>}{m.author.bot && <span>bot</span>}<time dateTime={m.at}>{time.format(new Date(m.at))}</time></p>}
         {m.text && <div className="ch-text"><Text tokens={tokenize(m.text)} />{m.edited && <small> (upraveno)</small>}</div>}
         {m.images.length > 0 && <div className="ch-images">{m.images.map((i) => <a key={i.url} href={i.url} target="_blank" rel="noopener noreferrer"><img src={i.url} alt={i.name} width={i.w ?? undefined} height={i.h ?? undefined} loading="lazy" /></a>)}</div>}
         {m.files.map((f) => <a key={f.url} className="st-chip" href={f.url} target="_blank" rel="noopener noreferrer">{f.name}</a>)}
@@ -148,7 +148,7 @@ function ChannelSettings({ onChange }: { onChange: () => Promise<void> }) {
   }
   return (
     <section className="sh-section">
-      <p className="muted">Zapnutý kanál uvidí všichni umělci s přístupem do Studia, i když na Discordu nejsou.</p>
+      <p className="muted">Zapnutý kanál uvidí všichni umělci s přístupem do Ateliéru, i když na Discordu nejsou.</p>
       {error && <p className="field-error" role="alert">{error}</p>}
       {!list && !error && <p className="muted">Načítám kanály serveru…</p>}
       <ul className="st-list ch-admin">

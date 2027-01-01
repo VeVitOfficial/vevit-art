@@ -1,0 +1,21 @@
+{
+  "id": "/atelier",
+  "name": "VeVit Ateliér",
+  "short_name": "Ateliér",
+  "description": "Kreslení, portfolio, Zákulisí a Discord pro umělce VeVit Art.",
+  "lang": "cs",
+  "start_url": "/atelier",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/atelier-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/atelier-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/atelier-icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nová kresba", "url": "/atelier/platno" },
+    { "name": "Komunita", "url": "/atelier/komunita" }
+  ]
+}

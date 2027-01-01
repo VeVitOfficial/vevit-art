@@ -83,8 +83,8 @@ export default async function ZakulisiPage({ searchParams }: Props) {
           <span className="muted">
             Přihlášeni jako <strong>{name}</strong>
           </span>
-          <a className="btn" href="/studio">
-            Otevřít VeVit Studio
+          <a className="btn" href="/atelier">
+            Otevřít VeVit Ateliér
           </a>
           {access.admin && (
             <a className="btn btn--ghost" href="/zakulisi/sprava">

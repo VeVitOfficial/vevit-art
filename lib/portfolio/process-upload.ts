@@ -6,7 +6,7 @@ import { processUpload } from "@/lib/process-artwork";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 // Zpracování obrázku nahraného do applications/portfolio-tmp/<nick>/. Společné pro editor ve VeVit účtu
-// (/api/portfolio/process, podepsaný požadavek) a pro VeVit Studio (/api/studio/portfolio/process).
+// (/api/portfolio/process, podepsaný požadavek) a pro VeVit Ateliér (/api/studio/portfolio/process).
 // Oprávnění k `nick` a tvar `tmpPath` ověřuje volající.
 
 const MAX_BYTES = 10 * 1024 * 1024;

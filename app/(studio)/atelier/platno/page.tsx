@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Plátno" };
 
 export default function CanvasPage() {
-  return studioPage("/studio/platno", async ({ user }) => {
+  return studioPage("/atelier/platno", async ({ user }) => {
     const [artist, portfolio] = await Promise.all([artistNameFor(user), getOwnPortfolio(user.uid).catch(() => null)]);
     return <DrawApp uid={user.uid} artist={artist} canGallery={portfolio !== null && DESIGN_FIELDS[portfolio.design].includes("gallery")} />;
   }, { bare: true });
