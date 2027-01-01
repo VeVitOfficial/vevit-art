@@ -16,7 +16,7 @@ export function discordRoute(request: Request, opts: { admin?: boolean }, run: (
       console.error("[studio/discord] Discord odpověděl", e.status);
       if (e.status === 429) return json({ error: "Discord je teď zahlcený. Zkus to za chvilku." }, 429);
       if (e.status === 401) return json({ error: "Discord odmítl token bota. Správa ho musí nastavit znovu." }, 503);
-      if (e.status === 403) return json({ error: "Bot na tohle nemá na Discordu oprávnění." }, 503);
+      if (e.status === 403) return json({ error: "Bot na tohle nemá na Discordu oprávnění. Správa mu ho musí přidat v nastavení serveru nebo kanálu." }, 503);
       if (e.status === 404) return json({ error: "Na Discordu už to neexistuje." }, 404);
       return json({ error: "Discord teď neodpovídá. Zkus to za chvíli." }, 503);
     }

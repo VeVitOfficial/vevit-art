@@ -14,6 +14,6 @@ export function PUT(request: Request) {
   return discordRoute(request, {}, async (a) => {
     const body = input.safeParse(await readJson(request));
     if (!body.success) return json({ error: "Neplatná reakce." }, 422);
-    return (await react(a.user.uid, body.data)) === "ok" ? json({ ok: true }) : json({ error: "Kanál v aplikaci není." }, 404);
+    return (await react({ uid: a.user.uid, admin: a.admin }, body.data)) === "ok" ? json({ ok: true }) : json({ error: "Kanál v aplikaci není." }, 404);
   });
 }
