@@ -3,6 +3,7 @@
 // závislostí (žádné @supabase/ssr ani node:*), viz lib/ai-guard.ts.
 
 import { NextResponse, type NextRequest } from "next/server";
+import { PATH_HEADER } from "./lib/path-header";
 import { ALWAYS_PUBLIC_PATHS, AI_POLICY_URL, isAiBot, isScriptClient } from "./lib/ai-guard";
 
 function forbidden(reason: string) {
@@ -41,7 +42,10 @@ export function middleware(request: NextRequest) {
     return forbidden("automated client");
   }
 
-  return NextResponse.next();
+  // Celá adresa i s parametry, aby se na ni šlo po přihlášení vrátit (currentPath v lib/auth.ts).
+  const headers = new Headers(request.headers);
+  headers.set(PATH_HEADER, `${path}${request.nextUrl.search}`);
+  return NextResponse.next({ request: { headers } });
 }
 
 export const config = {
