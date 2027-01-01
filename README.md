@@ -38,5 +38,5 @@ Zprávy čte bot přes API, píše se přes webhook pod jménem umělce. Nic neb
 
 1. Na <https://discord.com/developers/applications> vytvoř aplikaci, v části **Bot** zkopíruj token a zapni **Message Content Intent**.
 2. V části **OAuth2 → URL Generator** zvol `bot` a oprávnění View Channels, Read Message History, Add Reactions a Manage Webhooks. Vzniklým odkazem pozvi bota na server.
-3. Na hostingu nastav `DISCORD_BOT_TOKEN` (jako Secret) a `DISCORD_GUILD_ID` (ID serveru, v Discordu se zapnutým vývojářským režimem pravým tlačítkem na server).
+3. Na hostingu nastav `DISCORD_BOT_TOKEN` a `DISCORD_GUILD_ID`, na Cloudflare obojí jako **Secret** (proměnnou typu Text by další nasazení smazalo). ID serveru získáš v Discordu se zapnutým vývojářským režimem pravým tlačítkem na server.
 4. V aplikaci otevři Komunitu a tlačítkem **Kanály** (vidí ho jen admin) vyber, které kanály se mají ukazovat a kam se smí psát.
