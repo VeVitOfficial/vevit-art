@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { PATH_HEADER } from "@/lib/path-header";
 
 /**
  * Přihlášení VeVit účtem (vevit.cz) přes jednorázový podepsaný ticket, stejně jako VeVit Games.
@@ -121,6 +122,12 @@ export function safeNext(raw: string | null | undefined, fallback = "/stat-se-um
   } catch {
     return fallback;
   }
+}
+
+/** Právě otevřená stránka i s parametry; `path` je její známá cesta a záloha, když hlavička chybí. */
+export async function currentPath(path: string): Promise<string> {
+  const full = safeNext((await headers()).get(PATH_HEADER), path);
+  return full === path || full.startsWith(`${path}?`) ? full : path;
 }
 
 export const accountUrl = () => (process.env.VEVIT_ACCOUNT_URL?.trim() || "https://www.vevit.cz").replace(/\/+$/, "");
