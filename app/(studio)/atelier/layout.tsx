@@ -4,14 +4,14 @@ import "@/styles/zakulisi.css";
 import "@/styles/studio.css";
 import InstallWorker from "@/components/studio/InstallWorker";
 
-// VeVit Studio: aplikace pro umělce VeVit Art. Jde nainstalovat na plochu telefonu a tabletu
-// (public/studio.webmanifest, public/studio-sw.js). Vzhled vychází ze stylů webu, rám má vlastní.
+// VeVit Ateliér: aplikace pro umělce VeVit Art. Jde nainstalovat na plochu telefonu a tabletu
+// (public/atelier.webmanifest, public/atelier-sw.js). Vzhled vychází ze stylů webu, rám má vlastní.
 
 export const metadata: Metadata = {
-  title: { default: "VeVit Studio", template: "%s | VeVit Studio" },
+  title: { default: "VeVit Ateliér", template: "%s | VeVit Ateliér" },
   description: "Aplikace pro umělce VeVit Art: kreslení, portfolio, Zákulisí a Discord na jednom místě.",
-  manifest: "/studio.webmanifest",
-  appleWebApp: { capable: true, title: "VeVit Studio", statusBarStyle: "default" },
+  manifest: "/atelier.webmanifest",
+  appleWebApp: { capable: true, title: "VeVit Ateliér", statusBarStyle: "default" },
   robots: { index: false, follow: false },
 };
 

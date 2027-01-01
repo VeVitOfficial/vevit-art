@@ -17,7 +17,7 @@ async function soft<T>(what: string, p: Promise<T>, fallback: T): Promise<T> {
 }
 
 export default function StudioHome() {
-  return studioPage("/studio", async ({ user }) => {
+  return studioPage("/atelier", async ({ user }) => {
     const [name, portfolio, guides, marks] = await Promise.all([
       artistNameFor(user),
       soft("portfolio", getOwnPortfolio(user.uid), null),
@@ -37,14 +37,14 @@ export default function StudioHome() {
             <h2 id="hm-prompt">{prompt.subject}</h2>
             <p>Omezení: {prompt.limit}</p>
           </div>
-          <a className="st-btn" href={`/studio/platno?tema=${encodeURIComponent(prompt.subject)}`}><Icon name="draw" size={20} /> Začít kreslit</a>
+          <a className="st-btn" href={`/atelier/platno?tema=${encodeURIComponent(prompt.subject)}`}><Icon name="draw" size={20} /> Začít kreslit</a>
         </section>
 
-        <section className="sh-section"><div className="sh-row"><h2 className="subtitle">Pokračovat v kresbě</h2><a className="text-cta" href="/studio/kresby">Všechny kresby</a></div><RecentDrawings uid={user.uid} limit={4} /></section>
+        <section className="sh-section"><div className="sh-row"><h2 className="subtitle">Pokračovat v kresbě</h2><a className="text-cta" href="/atelier/kresby">Všechny kresby</a></div><RecentDrawings uid={user.uid} limit={4} /></section>
 
         <div className="hm-two">
           <section className="sh-section">
-            <div className="sh-row"><h2 className="subtitle">Portfolio</h2>{portfolio && <a className="text-cta" href="/studio/portfolio">Upravit</a>}</div>
+            <div className="sh-row"><h2 className="subtitle">Portfolio</h2>{portfolio && <a className="text-cta" href="/atelier/portfolio">Upravit</a>}</div>
             {portfolio ? (
               <>
                 {images.length > 0 && <div className="hm-images">{images.map((src) => <img key={src} src={src} alt="" draggable={false} />)}</div>}
@@ -53,9 +53,9 @@ export default function StudioHome() {
             ) : <p className="muted">Zatím ho nemáš zveřejněné. Jakmile ti ho tým připraví, budeš ho upravovat tady.</p>}
           </section>
           <section className="sh-section">
-            <div className="sh-row"><h2 className="subtitle">Ze Zákulisí</h2><a className="text-cta" href="/studio/zakulisi">Otevřít</a></div>
+            <div className="sh-row"><h2 className="subtitle">Ze Zákulisí</h2><a className="text-cta" href="/atelier/zakulisi">Otevřít</a></div>
             {unread.length ? (
-              <ul className="st-list">{unread.map((g) => <li key={g.id}><a href={`/studio/zakulisi/${g.slug}`}>{g.title}</a><span>{readingMinutes(g.body)} min{marks[g.id]?.saved ? " · uloženo" : ""}</span></li>)}</ul>
+              <ul className="st-list">{unread.map((g) => <li key={g.id}><a href={`/atelier/zakulisi/${g.slug}`}>{g.title}</a><span>{readingMinutes(g.body)} min{marks[g.id]?.saved ? " · uloženo" : ""}</span></li>)}</ul>
             ) : <p className="muted">{guides.length ? "Všechno máš přečtené." : "Návody se právě chystají."}</p>}
           </section>
         </div>

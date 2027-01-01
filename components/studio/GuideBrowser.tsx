@@ -56,7 +56,7 @@ export default function GuideBrowser({ guides: initial, tips, topics, discipline
           <ul className="gb-list">
             {shown.map((g) => (
               <li key={g.id} data-read={g.read || undefined}>
-                <a href={`/studio/zakulisi/${g.slug}`}><strong>{g.title}</strong><span>{g.summary}</span><small>{g.topicLabel}, {g.forWhom.toLowerCase()} · {g.minutes} min{g.read && " · přečteno"}{g.draft && " · koncept"}</small></a>
+                <a href={`/atelier/zakulisi/${g.slug}`}><strong>{g.title}</strong><span>{g.summary}</span><small>{g.topicLabel}, {g.forWhom.toLowerCase()} · {g.minutes} min{g.read && " · přečteno"}{g.draft && " · koncept"}</small></a>
                 <button type="button" className="st-icon" aria-pressed={g.saved} aria-label={g.saved ? `Odebrat z uložených: ${g.title}` : `Uložit na později: ${g.title}`} onClick={() => void toggle(g)}><Icon name="star" /></button>
               </li>
             ))}

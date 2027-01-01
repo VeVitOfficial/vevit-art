@@ -1,11 +1,11 @@
-// Service worker VeVit Studia: kreslení bez internetu.
+// Service worker VeVit Ateliéru: kreslení bez internetu.
 // Ukládá jen stránku plátna, seznam kreseb a soubory aplikace. API, portfolio, Zákulisí ani zprávy z Discordu
 // do mezipaměti nikdy nejdou. Kresby samotné jsou v IndexedDB (lib/studio/draw/storage.ts).
 
 const PAGES = "studio-pages-v1";
 const ASSETS = "studio-assets-v1";
 const MAX_ASSETS = 220;
-const OFFLINE_PAGES = ["/studio/platno", "/studio/kresby"];
+const OFFLINE_PAGES = ["/atelier/platno", "/atelier/kresby"];
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {

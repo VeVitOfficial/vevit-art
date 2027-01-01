@@ -11,14 +11,14 @@ export const dynamic = "force-dynamic";
 
 export default async function StudioGuide({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  return studioPage(`/studio/zakulisi/${encodeURIComponent(slug)}`, async ({ user, admin }) => {
+  return studioPage(`/atelier/zakulisi/${encodeURIComponent(slug)}`, async ({ user, admin }) => {
     const guide = /^[a-z0-9-]{1,80}$/.test(slug) ? await getGuideBySlug(slug) : null;
     if (!guide || (guide.status !== "published" && !admin)) notFound();
     const marks = await guideMarks(user.uid);
     const toc = headingsOf(guide.body);
     return (
       <article className="gd">
-        <a className="text-cta" href="/studio/zakulisi">← Zákulisí</a>
+        <a className="text-cta" href="/atelier/zakulisi">← Zákulisí</a>
         <h1 className="title">{guide.title}</h1>
         <p className="lede">{guide.summary}</p>
         <p className="muted">{topicLabel(guide.topic)}, {disciplinesLabel(guide.disciplines).toLowerCase()} · {guide.author_label} · {readingMinutes(guide.body)} min</p>
