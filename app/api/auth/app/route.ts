@@ -17,8 +17,10 @@ export async function GET(request: Request) {
   const challenge = url.searchParams.get("challenge") ?? "";
   if (!CHALLENGE_PATTERN.test(challenge)) return json({ error: "Neplatný požadavek." }, 400);
 
+  // Kód dostane jen přihlášení z prohlížeče. Aplikace by si jinak svým tokenem vydávala nové
+  // přihlášení pořád dokola a limit 90 dní by neplatil.
   const user = await getSession();
-  if (!user) {
+  if (!user || user.app !== undefined || request.headers.has("authorization")) {
     const start = new URL("/api/auth/sso/start", request.url);
     start.searchParams.set("next", `/api/auth/app?challenge=${challenge}`);
     return NextResponse.redirect(start, { status: 302, headers: { "Cache-Control": "no-store" } });
