@@ -29,6 +29,15 @@ const nextConfig: NextConfig = {
         source: "/atelier-sw.js",
         headers: [{ key: "Cache-Control", value: "no-cache" }],
       },
+      {
+        // Aplikace Ateliér pro Android (components/studio/AndroidApp.tsx).
+        source: "/vevit-atelier.apk",
+        headers: [
+          { key: "Content-Type", value: "application/vnd.android.package-archive" },
+          { key: "Content-Disposition", value: 'attachment; filename="vevit-atelier.apk"' },
+          { key: "Cache-Control", value: "no-cache" },
+        ],
+      },
       // Zákulisí a Ateliér jsou jen pro umělce: nic z nich do vyhledávačů ani k AI (pozdější pravidlo přepíše hlavičku výše).
       ...["/zakulisi", "/zakulisi/:path*", "/atelier", "/atelier/:path*"].map((source) => ({
         source,

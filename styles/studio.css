@@ -91,6 +91,9 @@ html { scroll-padding-top: 16px; }
 .hm-prompt > div { display: grid; gap: 8px; max-width: 34rem; }
 .hm-prompt p { font-size: 0.9375rem; color: var(--ink-soft); }
 .hm-prompt h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.5rem); line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
+/* Stažení APK. V nainstalované aplikaci nemá smysl. */
+.st-app { display: grid; gap: 12px; justify-items: start; max-width: 34rem; }
+@media (display-mode: standalone), (display-mode: fullscreen) { .st-app { display: none; } }
 .hm-two { display: grid; gap: 40px; }
 @media (min-width: 720px) { .hm-two { grid-template-columns: 1fr 1fr; } }
 .hm-images { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }

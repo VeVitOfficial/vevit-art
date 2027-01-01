@@ -1,4 +1,5 @@
 import LogoutButton from "@/components/LogoutButton";
+import AndroidApp from "@/components/studio/AndroidApp";
 import RecentDrawings from "@/components/studio/RecentDrawings";
 import { Icon } from "@/components/studio/icons";
 import { promptFor, todayInPrague } from "@/lib/studio/prompts";
@@ -59,6 +60,8 @@ export default function StudioHome() {
             ) : <p className="muted">{guides.length ? "Všechno máš přečtené." : "Návody se právě chystají."}</p>}
           </section>
         </div>
+
+        <AndroidApp />
       </>
     );
   });
