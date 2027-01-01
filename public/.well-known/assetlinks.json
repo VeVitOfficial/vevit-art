@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "art.vevit.atelier",
+      "sha256_cert_fingerprints": [
+        "1A:9F:67:98:B6:AC:99:6D:45:7F:05:26:C3:72:AC:4C:53:96:98:88:14:A0:DF:F7:B4:4B:C7:91:7B:83:7C:71"
+      ]
+    }
+  }
+]

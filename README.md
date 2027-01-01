@@ -33,6 +33,15 @@ Aplikace pro umělce na `/atelier`: kreslení, portfolio, Zákulisí a Discord. 
   Bez ní jde kreslit a ukládat do zařízení, ale ne do účtu.
 - Kresby se ukládají nejdřív do zařízení (IndexedDB) a pak do účtu. Plátno a seznam kreseb fungují i bez internetu.
 
+### Aplikace pro Android (APK)
+
+Složka `android` je tenký obal: otevře `vevit.art/atelier` na celou obrazovku přes Chrome (Trusted Web Activity). Nová verze webu
+se proto v aplikaci projeví sama, nové APK je potřeba jen při změně ikony, názvu nebo obalu (zvyš `versionCode`).
+
+- Sestavení: JDK 17+, Android SDK 36, Gradle 8.14 a ve složce `android` příkaz `gradle assembleRelease`.
+- Podpis: `ATELIER_KEYSTORE` (cesta ke klíči) a `ATELIER_KEYSTORE_PASSWORD`. Klíč do repa nepatří. Bez něj nejde nainstalovanou aplikaci aktualizovat.
+- `public/.well-known/assetlinks.json` obsahuje otisk klíče. Bez shody Android ukáže nahoře adresní řádek. Při vydání na Google Play přidej i otisk z Play App Signing.
+
 ### Discord
 
 Zprávy čte bot přes API, píše se přes webhook pod jménem umělce. Nic neběží trvale, není potřeba žádný další server.
