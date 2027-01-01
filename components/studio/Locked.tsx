@@ -1,6 +1,7 @@
 import LogoutButton from "@/components/LogoutButton";
 import { currentPath } from "@/lib/auth";
 import type { PortalAccess } from "@/lib/zakulisi/access";
+import AndroidApp from "./AndroidApp";
 
 /** Vstup do Ateliéru pro toho, kdo zatím dovnitř nemůže. */
 export default async function Locked({ access, next }: { access: Exclude<PortalAccess, { state: "ok" }>; next: string }) {
@@ -16,6 +17,7 @@ export default async function Locked({ access, next }: { access: Exclude<PortalA
             <a className="btn" href={`/api/auth/sso/start?next=${q}`}>Přihlásit se VeVit účtem</a>
             <p className="small">Ještě nejsi v VeVit Art? <a href="/stat-se-umelcem">Podej přihlášku</a>, přístup dostaneš hned po odeslání. Nemáš účet? <a href={`/api/auth/sso/start?register=1&next=${q}`}>Založ si ho na vevit.cz</a>.</p>
             {process.env.NODE_ENV === "development" && <p className="small">Vývoj: <a href={`/api/auth/dev?next=${q}`}>přihlásit testovacím účtem</a></p>}
+            <AndroidApp />
           </>
         )}
         {access.state === "denied" && (
