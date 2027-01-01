@@ -9,6 +9,7 @@ export type ChatMessage = {
   files: { url: string; name: string }[];
   embeds: { title: string | null; text: string | null; url: string | null; image: string | null }[];
   reactions: ChatReaction[];
+  thread: { id: string; name: string; count: number } | null;
 };
 
 type Obj = Record<string, unknown>;
@@ -101,12 +102,16 @@ export function toMessage(
       const count = (num(r.count) ?? 0) - (r.me === true ? 1 : 0) + ours.length;
       return count > 0 ? [{ key, name: ename, image: eid ? `${CDN}/emojis/${eid}.webp?size=32` : null, count, mine: ours.some((x) => x.uid === ctx.uid) }] : [];
     }),
+    thread: PUBLIC_THREADS.includes(num(obj(m.thread).type) ?? -1)
+      ? { id: str(obj(m.thread).id), name: str(obj(m.thread).name), count: num(obj(m.thread).message_count) ?? 0 } : null,
   };
 }
 
 /** Emoji do reakce: znak, nebo vlastní emoji serveru `jmeno:id`. */
 export const isReaction = (v: string): boolean =>
   /^\w{2,32}:\d{15,22}$/.test(v) || (v.length <= 32 && /^(?:\p{Extended_Pictographic}|\p{Regional_Indicator}|[0-9#*]\uFE0F?\u20E3)[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\uFE0F\u200D\u{E0020}-\u{E007F}]*$/u.test(v));
+
+export const messagesLabel = (n: number): string => `${n} ${n === 1 ? "zpráva" : n >= 2 && n <= 4 ? "zprávy" : "zpráv"}`;
 
 // ---------- Formátování textu ----------
 export type Token =
@@ -178,14 +183,74 @@ export function tokenize(content: string): Token[] {
   return out;
 }
 
-// ---------- Oprávnění kanálu ----------
-const VIEW_CHANNEL = BigInt(1024);
+// ---------- Kanály serveru ----------
+const VIEW_CHANNEL = BigInt(1) << BigInt(10);
+const SEND_MESSAGES = BigInt(1) << BigInt(11);
+const SEND_IN_THREADS = BigInt(1) << BigInt(38);
 const bits = (v: unknown) => { try { return BigInt(str(v) || "0"); } catch { return BigInt(0); } };
 
-/** Vidí kanál každý člen serveru? Soukromé kanály správa nesmí do aplikace pustit omylem. */
-export function isPublicChannel(channel: unknown, guildId: string, everyonePermissions: unknown): boolean {
+/** Smí to v kanálu každý člen serveru? Počítá jen s rolí @everyone, ostatní role aplikace nezná. */
+function everyoneCan(channel: unknown, guildId: string, everyonePermissions: unknown, permission: bigint): boolean {
   let p = bits(everyonePermissions);
   const o = arr(obj(channel).permission_overwrites).find((x) => str(x.id) === guildId);
   if (o) p = (p & ~bits(o.deny)) | bits(o.allow);
-  return (p & VIEW_CHANNEL) !== BigInt(0);
+  return (p & permission) !== BigInt(0);
+}
+
+/** Vidí kanál každý člen serveru? Soukromé a 18+ kanály se umělcům samy neukážou. */
+export const isPublicChannel = (channel: unknown, guildId: string, everyonePermissions: unknown): boolean =>
+  obj(channel).nsfw !== true && everyoneCan(channel, guildId, everyonePermissions, VIEW_CHANNEL);
+
+export type ChannelKind = "text" | "news" | "voice" | "stage" | "forum";
+const KINDS: Record<number, ChannelKind> = { 0: "text", 2: "voice", 5: "news", 13: "stage", 15: "forum", 16: "forum" };
+/** Veřejná vlákna (i pod oznámením). Soukromé vlákno má typ 12 a do aplikace nesmí. */
+export const PUBLIC_THREADS = [10, 11];
+
+/** Rozhodnutí správy o kanálu; null = platí nastavení z Discordu. */
+export type ChannelOverride = { channel_id: string; visible: boolean | null; can_write: boolean | null };
+export type ThreadView = { id: string; name: string; canWrite: boolean; last: string | null };
+export type ChannelView = {
+  id: string; name: string; kind: ChannelKind; topic: string | null; canWrite: boolean;
+  /** Umělci ho vidí. Správa dostává i ostatní kanály, aby je mohla zpřístupnit. */
+  open: boolean; isPublic: boolean; last: string | null; threads: ThreadView[];
+};
+export type ChannelGroup = { id: string; name: string | null; channels: ChannelView[] };
+
+export function threadView(raw: unknown, parent: ChannelView): ThreadView {
+  const t = obj(raw);
+  return { id: str(t.id), name: str(t.name), canWrite: parent.canWrite && obj(t.thread_metadata).locked !== true, last: str(t.last_message_id) || str(t.id) };
+}
+
+/** Kanály ve stejném pořadí jako na Discordu: nejdřív bez kategorie, pak po kategoriích, hlasové vždy pod textovými. */
+export function channelGroups(
+  raw: { channels: readonly unknown[]; threads: readonly unknown[] },
+  opts: { guildId: string; everyone: unknown; overrides: readonly ChannelOverride[]; admin: boolean },
+): ChannelGroup[] {
+  const all = raw.channels.map(obj), rules = new Map(opts.overrides.map((o) => [o.channel_id, o]));
+  const names = Object.fromEntries(all.map((c) => [str(c.id), isPublicChannel(c, opts.guildId, opts.everyone) ? str(c.name) : "kanál"]));
+  const threads = raw.threads.map(obj).filter((t) => PUBLIC_THREADS.includes(num(t.type) ?? -1));
+  const order = (a: Obj, b: Obj) => (num(a.position) ?? 0) - (num(b.position) ?? 0) || (BigInt(str(a.id)) < BigInt(str(b.id)) ? -1 : 1);
+  const isVoice = (c: Obj) => (c.type === 2 || c.type === 13 ? 1 : 0);
+
+  const view = (c: Obj): ChannelView[] => {
+    const kind = KINDS[num(c.type) ?? -1], id = str(c.id), rule = rules.get(id);
+    if (!kind) return [];
+    const isPublic = isPublicChannel(c, opts.guildId, opts.everyone), open = rule?.visible ?? isPublic;
+    if (!open && !opts.admin) return [];
+    const v: ChannelView = {
+      id, kind, open, isPublic, name: str(c.name), topic: readable(str(c.topic), {}, names, {}).trim() || null,
+      canWrite: rule?.can_write ?? everyoneCan(c, opts.guildId, opts.everyone, kind === "forum" ? SEND_IN_THREADS : SEND_MESSAGES),
+      last: str(c.last_message_id) || null, threads: [],
+    };
+    // Příspěvky fóra mají vlastní seznam, vlákna ostatních kanálů jsou hned pod kanálem.
+    if (kind !== "forum") v.threads = threads.filter((t) => str(t.parent_id) === id).map((t) => threadView(t, v));
+    return [v];
+  };
+  const inside = (parent: string) => all
+    .filter((c) => c.type !== 4 && str(c.parent_id) === parent)
+    .sort((a, b) => isVoice(a) - isVoice(b) || order(a, b)).flatMap(view);
+  return [
+    { id: "", name: null, channels: inside("") },
+    ...all.filter((c) => c.type === 4).sort(order).map((c) => ({ id: str(c.id), name: str(c.name), channels: inside(str(c.id)) })),
+  ].filter((g) => g.channels.length > 0);
 }

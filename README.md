@@ -29,7 +29,7 @@ Aplikace pro umělce na `/atelier`: kreslení, portfolio, Zákulisí a Discord. 
 
 - V kódu a databázi zůstal pracovní název `studio`, uživatel ho nikde nevidí.
 - Kód: `app/(studio)`, `components/studio`, `lib/studio`, `app/api/studio`, vzhled `styles/studio.css`.
-- Databáze: `supabase/migrations/0013_studio.sql` (nové tabulky a soukromý bucket `studio-drawings`, nic stávajícího nemění).
+- Databáze: `supabase/migrations/0013_studio.sql` a `0014_komunita_kanaly.sql` (nové tabulky a soukromý bucket `studio-drawings`, nic stávajícího nemění).
   Bez ní jde kreslit a ukládat do zařízení, ale ne do účtu.
 - Kresby se ukládají nejdřív do zařízení (IndexedDB) a pak do účtu. Plátno a seznam kreseb fungují i bez internetu.
 
@@ -40,4 +40,5 @@ Zprávy čte bot přes API, píše se přes webhook pod jménem umělce. Nic neb
 1. Na <https://discord.com/developers/applications> vytvoř aplikaci, v části **Bot** zkopíruj token a zapni **Message Content Intent**.
 2. V části **OAuth2 → URL Generator** zvol `bot` a oprávnění View Channels, Read Message History, Add Reactions a Manage Webhooks. Vzniklým odkazem pozvi bota na server.
 3. Na hostingu nastav `DISCORD_BOT_TOKEN` a `DISCORD_GUILD_ID`, na Cloudflare obojí jako **Secret** (proměnnou typu Text by další nasazení smazalo). ID serveru získáš v Discordu se zapnutým vývojářským režimem pravým tlačítkem na server.
-4. V aplikaci otevři Komunitu a tlačítkem **Kanály** (vidí ho jen admin) vyber, které kanály se mají ukazovat a kam se smí psát.
+4. V aplikaci otevři Komunitu. Kanály, které na Discordu vidí každý, se ukážou samy i s kategoriemi, vlákny a fóry, a psát jde tam, kam smí @everyone.
+   Soukromé a 18+ kanály vidí jen správa (zámek), umělcům je ukáže ikona nastavení vedle názvu serveru. Bot k nim musí mít na Discordu přístup.

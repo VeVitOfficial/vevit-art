@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/studio/icons";
 import type { Doc } from "@/lib/studio/draw/doc";
 import { canRecord, deliver, exportBox, exportJpeg, exportPng, exportPsd, exportSvg, fileName, recordTimelapse } from "@/lib/studio/draw/export";
+import type { ChannelGroup } from "@/lib/studio/discord-format";
 import { api } from "@/lib/studio/draw/storage";
 import { Pills, Toggle } from "./panels";
 
@@ -11,7 +12,7 @@ type Format = "png" | "svg" | "psd";
 const FORMATS: readonly (readonly [Format, string])[] = [["png", "PNG"], ["psd", "PSD s vrstvami"], ["svg", "SVG"]];
 const SCALES: readonly (readonly ["1" | "2" | "4", string])[] = [["1", "1×"], ["2", "2×"], ["4", "4×"]];
 const PENDING = "vv-studio-to-portfolio";
-type Channel = { channel_id: string; name: string; can_write: boolean };
+type Channel = { id: string; name: string };
 
 export default function ExportPanel({ doc, artist, canGallery }: { doc: Doc; artist: string; canGallery: boolean }) {
   const [format, setFormat] = useState<Format>("png");
@@ -29,8 +30,8 @@ export default function ExportPanel({ doc, artist, canGallery }: { doc: Doc; art
 
   useEffect(() => () => abort.current?.abort(), []);
   useEffect(() => {
-    api<{ channels: Channel[] }>("/api/studio/discord/channels").then(
-      ({ channels: all }) => { const w = all.filter((c) => c.can_write); setChannels(w); setChannel(w[0]?.channel_id ?? ""); },
+    api<{ groups: ChannelGroup[] }>("/api/studio/discord/channels").then(
+      ({ groups }) => { const w = groups.flatMap((g) => g.channels).filter((c) => c.open && c.canWrite && (c.kind === "text" || c.kind === "news")); setChannels(w); setChannel(w[0]?.id ?? ""); },
       () => setChannels([]),
     );
   }, []);
@@ -98,7 +99,7 @@ export default function ExportPanel({ doc, artist, canGallery }: { doc: Doc; art
       {channels === null ? <p className="st-note">Načítám kanály…</p> : channels.length === 0 ? <p className="st-note">Žádný kanál teď není k dispozici.</p> : (
         <>
           <label className="st-field">Kanál
-            <select className="st-input" value={channel} onChange={(e) => setChannel(e.target.value)}>{channels.map((c) => <option key={c.channel_id} value={c.channel_id}># {c.name}</option>)}</select>
+            <select className="st-input" value={channel} onChange={(e) => setChannel(e.target.value)}>{channels.map((c) => <option key={c.id} value={c.id}># {c.name}</option>)}</select>
           </label>
           <label className="st-field">Vzkaz k obrázku
             <input className="st-input" value={text} maxLength={500} onChange={(e) => setText(e.target.value)} placeholder="Třeba: co říkáte na světlo?" />

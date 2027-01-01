@@ -21,7 +21,7 @@ export function GET(request: Request) {
     const q = new URL(request.url).searchParams;
     const before = q.get("before");
     if (before !== null && !SNOWFLAKE.test(before)) return json({ error: "Neplatný požadavek." }, 422);
-    const r = await readMessages(a.user.uid, q.get("channel") ?? "", before);
+    const r = await readMessages({ uid: a.user.uid, admin: a.admin }, q.get("channel") ?? "", before);
     return r ? json(r) : json({ error: "Kanál v aplikaci není." }, 404);
   });
 }
@@ -37,7 +37,7 @@ export function POST(request: Request) {
     const image = file instanceof Blob && file.size > 0 ? file : null;
     if (image && (image.size > MAX_IMAGE || !IMAGE_TYPES.includes(image.type))) return json({ error: "Obrázek musí být JPG, PNG nebo WEBP do 4 MB." }, 422);
     if (!body.data.text && !image) return json({ error: "Napiš zprávu nebo přilož obrázek." }, 422);
-    const r = await sendMessage({ uid: a.user.uid, name: await artistNameFor(a.user) }, { ...body.data, image });
+    const r = await sendMessage({ uid: a.user.uid, name: await artistNameFor(a.user), admin: a.admin }, { ...body.data, image });
     return r.ok ? json({ id: r.id }, 201) : json({ error: r.error }, r.status);
   });
 }
