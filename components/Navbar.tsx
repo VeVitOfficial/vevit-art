@@ -9,7 +9,7 @@ const NAV_ITEMS = [
   { href: "/list", label: "Umělci" },
   { href: "/#about", label: "O nás" },
   { href: "/#contact", label: "Spolupráce" },
-  { href: "/zakulisi", label: "Zákulisí" },
+  { href: "/atelier", label: "Ateliér" },
 ];
 
 export default function Navbar() {
