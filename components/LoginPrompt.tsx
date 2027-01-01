@@ -1,5 +1,3 @@
-import { accountUrl } from "@/lib/auth";
-
 /** Výzva k přihlášení VeVit účtem (server komponenta). */
 export default function LoginPrompt({ next, title = "Přihlaste se VeVit účtem" }: { next: string; title?: string }) {
   const start = `/api/auth/sso/start?next=${encodeURIComponent(next)}`;
@@ -18,10 +16,8 @@ export default function LoginPrompt({ next, title = "Přihlaste se VeVit účtem
       </a>
       <p className="muted">
         Nemáte účet?{" "}
-        <a href={`${accountUrl()}/account/register`} target="_blank" rel="noopener noreferrer">
-          Založte si ho na vevit.cz<span className="sr-only"> (otevře se v novém okně)</span>
-        </a>{" "}
-        a pak se sem vraťte.
+        <a href={`/api/auth/sso/start?register=1&next=${encodeURIComponent(next)}`}>Založte si ho na vevit.cz</a>, pak vás
+        vrátíme sem.
       </p>
       {dev && (
         <p className="field-hint">
