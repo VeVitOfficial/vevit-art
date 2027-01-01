@@ -40,6 +40,7 @@ se proto v aplikaci projeví sama, nové APK je potřeba jen při změně ikony,
 
 - Sestavení: JDK 17+, Android SDK 36, Gradle 8.14 a ve složce `android` příkaz `gradle assembleRelease`.
 - Podpis: `ATELIER_KEYSTORE` (cesta ke klíči) a `ATELIER_KEYSTORE_PASSWORD`. Klíč do repa nepatří. Bez něj nejde nainstalovanou aplikaci aktualizovat.
+- Stažení z webu: podepsané APK patří do `public/vevit-atelier.apk`, odkaz na něj je v `components/studio/AndroidApp.tsx`.
 - `public/.well-known/assetlinks.json` obsahuje otisk klíče. Bez shody Android ukáže nahoře adresní řádek. Při vydání na Google Play přidej i otisk z Play App Signing.
 
 ### Discord
