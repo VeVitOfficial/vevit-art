@@ -24,8 +24,13 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],
       },
-      // Zákulisí je jen pro umělce: nic z něj do vyhledávačů ani k AI (pozdější pravidlo přepíše hlavičku výše).
-      ...["/zakulisi", "/zakulisi/:path*"].map((source) => ({
+      {
+        // Nová verze aplikace se musí projevit hned, ne až vyprší mezipaměť.
+        source: "/studio-sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
+      },
+      // Zákulisí a Studio jsou jen pro umělce: nic z nich do vyhledávačů ani k AI (pozdější pravidlo přepíše hlavičku výše).
+      ...["/zakulisi", "/zakulisi/:path*", "/studio", "/studio/:path*"].map((source) => ({
         source,
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noai, noimageai" }],
       })),

@@ -1,0 +1,21 @@
+{
+  "id": "/studio",
+  "name": "VeVit Studio",
+  "short_name": "Studio",
+  "description": "Kreslení, portfolio, Zákulisí a Discord pro umělce VeVit Art.",
+  "lang": "cs",
+  "start_url": "/studio",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/studio-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/studio-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/studio-icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nová kresba", "url": "/studio/platno" },
+    { "name": "Komunita", "url": "/studio/komunita" }
+  ]
+}
