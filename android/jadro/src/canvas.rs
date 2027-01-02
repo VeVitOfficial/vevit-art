@@ -135,7 +135,7 @@ impl Renderer {
         let lifted_at = if live.lifted.is_empty() {
             EMPTY
         } else {
-            let b = doc.items.iter().filter(|i| live.lifted.contains(&i.id)).fold(EMPTY, |b, i| b.unite(&i.bounds()));
+            let b = doc.items.iter().filter(|i| live.lifted.contains(&i.id)).fold(EMPTY, |b, i| b.unite(&i.paint_box()));
             b.transform(&mul(&m, &live.lift))
         };
         if lifted_at != self.lifted_at || live.lift != self.lift {
@@ -185,7 +185,7 @@ impl Renderer {
                 redraw(&mut c.buf, self.w, Area { x0: 0, y0: 0, x1: self.w, y1: self.h }, &items, m, fresh);
                 dirty = Rect::new(0.0, 0.0, self.w as f64, self.h as f64);
             } else if !gone.is_empty() || !new.is_empty() {
-                let b = gone.iter().chain(new).fold(EMPTY, |b, i| b.unite(&i.bounds())).transform(m);
+                let b = gone.iter().chain(new).fold(EMPTY, |b, i| b.unite(&i.paint_box())).transform(m);
                 dirty = dirty.unite(&b);
                 if let Some(a) = self.area(&b) {
                     if gone.is_empty() && tail == 0 {
@@ -261,7 +261,7 @@ impl Default for Renderer {
 
 /// Část rozkresleného tahu, která se od minulého snímku změnila (v jednotkách plátna).
 fn changed_part(old: Option<&Arc<Item>>, new: Option<&Arc<Item>>) -> Rect {
-    let whole = |i: &Arc<Item>| i.bounds().pad(i.stroke().map_or(0.0, |s| s.size * 0.2));
+    let whole = |i: &Arc<Item>| i.paint_box().pad(i.stroke().map_or(0.0, |s| s.size * 0.2));
     let (Some(a), Some(b)) = (old, new) else { return old.or(new).map_or(EMPTY, whole) };
     if Arc::ptr_eq(a, b) {
         return EMPTY;
@@ -326,7 +326,7 @@ pub fn strips(buf: &mut [u8], w: usize, a: Area, f: impl Fn(&mut [u8], usize, us
 
 pub fn touching<'a>(items: &'a [Arc<Item>], m: &'a Mat, r: Range<usize>, a: Area) -> impl Iterator<Item = &'a Arc<Item>> {
     let b = Rect::new(a.x0 as f64, r.start as f64, a.x1 as f64, r.end as f64).transform(&invert(m));
-    items.iter().filter(move |i| i.bounds().overlaps(&b))
+    items.iter().filter(move |i| i.paint_box().overlaps(&b))
 }
 
 /// Smaže část vrstvy a nakreslí ji znovu. `clean` = plocha je nová a prázdná.

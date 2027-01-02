@@ -2,6 +2,7 @@ package art.vevit.atelier.draw
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.DashPathEffect
@@ -21,7 +22,7 @@ import art.vevit.atelier.core.CanvasCore
 class CanvasHost(context: Context) : FrameLayout(context), SurfaceHolder.Callback {
     private val picture = SurfaceView(context)
     private val marks = Marks(context)
-    private val density = resources.displayMetrics.density
+    private val density get() = resources.displayMetrics.density
     private var core: CanvasCore? = null
     private var ready = false
 
@@ -48,15 +49,20 @@ class CanvasHost(context: Context) : FrameLayout(context), SurfaceHolder.Callbac
     fun overlay(shapes: FloatArray) = marks.show(shapes)
 
     private fun attach() {
-        val frame = picture.holder.surfaceFrame
-        if (ready && !frame.isEmpty) core?.attach(picture.holder.surface, frame.width(), frame.height(), density)
+        if (ready && picture.width > 0) core?.attach(picture.holder.surface, picture.width, picture.height, density)
+    }
+
+    /** Jiný displej (skládací telefon, externí monitor) může mít stejnou velikost a jinou hustotu. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        attach()
     }
 
     override fun surfaceCreated(holder: SurfaceHolder) = Unit
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
         // Velikost okna si po prvním připojení hlídá jádro samo, tahle je vždy velikost pohledu.
         ready = true
-        core?.attach(holder.surface, picture.width, picture.height, density)
+        attach()
     }
     override fun surfaceDestroyed(holder: SurfaceHolder) {
         ready = false
@@ -132,7 +138,7 @@ class CanvasHost(context: Context) : FrameLayout(context), SurfaceHolder.Callbac
         private var shapes = FloatArray(0)
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val path = Path()
-        private val dash = resources.displayMetrics.density.let { DashPathEffect(floatArrayOf(6f, 4f), 0f) }
+        private val dash = DashPathEffect(floatArrayOf(6f, 4f), 0f)
 
         init {
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO

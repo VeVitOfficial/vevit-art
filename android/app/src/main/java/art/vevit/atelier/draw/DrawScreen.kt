@@ -31,6 +31,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -153,6 +154,8 @@ private fun BoxScope.Workspace(app: App, s: DrawSession, d: DrawState, wide: Boo
 
     s.toast?.let { text ->
         LaunchedEffect(text) {
+            // Čas běží, až když je zpráva opravdu vidět; na pozadí se snímky nekreslí.
+            repeat(2) { withFrameMillis {} }
             delay(4500)
             s.toast = null
         }

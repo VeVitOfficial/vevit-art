@@ -1,7 +1,11 @@
 package art.vevit.atelier.draw
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +37,7 @@ import java.io.IOException
 
 private val SCALES = listOf(1 to "1×", 2 to "2×", 4 to "4×")
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ExportPanel(app: App, s: DrawSession, d: DrawState) {
     if (d.empty) return Txt("Plátno je zatím prázdné. Jakmile něco nakreslíš, půjde to odsud uložit i sdílet.")
@@ -44,11 +49,13 @@ fun ExportPanel(app: App, s: DrawSession, d: DrawState) {
     var transparent by rememberSaveable { mutableStateOf(false) }
     var mark by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf<String?>(null) }
+    var video by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
     val artist = app.account.user?.artist ?: "VeVit Ateliér"
 
     fun run(label: String, mime: String, share: Boolean, make: suspend (DocRef) -> File) {
         busy = label
+        video = mime.startsWith("video/")
         message = null
         scope.launch {
             try {
@@ -83,14 +90,22 @@ fun ExportPanel(app: App, s: DrawSession, d: DrawState) {
         },
     )
     Actions(busy == null, save)
+    val result: @Composable () -> Unit = {
+        (busy ?: message?.second)?.let {
+            // Zpráva pod tlačítky může být pod okrajem panelu, tak se k ní panel posune.
+            val view = remember { BringIntoViewRequester() }
+            LaunchedEffect(it) { view.bringIntoView() }
+            Txt(
+                it, Modifier.fillMaxWidth().bringIntoViewRequester(view).semantics { liveRegion = LiveRegionMode.Polite },
+                color = if (busy == null && message?.first == false) C.now.danger else C.now.ink,
+            )
+        }
+    }
+    if (!video) result()
     H3("Video postupu")
     Note("Kresba vznikne znovu tah po tahu, rovnou na Reels nebo TikTok. Nahrávat během kreslení nebylo potřeba.")
     Actions(busy == null, film)
-    val text = busy ?: message?.second
-    Txt(
-        text ?: "", Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-        color = if (busy == null && message?.first == false) C.now.danger else C.now.ink,
-    )
+    if (video) result()
 }
 
 @Composable

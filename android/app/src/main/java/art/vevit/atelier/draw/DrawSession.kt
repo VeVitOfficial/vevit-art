@@ -207,7 +207,8 @@ class DrawSession(private val app: App, wanted: String?, title: String) {
                         run("identity", "id" to copy.id, "title" to copy.title)
                     }
                     toast = "Kresba se mezitím změnila na jiném zařízení. Tahle verze se uložila jako kopie."
-                    changed()
+                    // Kopie je nová kresba, další střet jí nehrozí: do účtu může hned.
+                    sync()
                 }
             }
         } catch (e: ApiError) {

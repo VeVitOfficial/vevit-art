@@ -103,11 +103,12 @@ pub struct Item {
     /// Body připravené pro štětec (vyhlazené), spočítají se jednou. Plní `brush.rs`.
     pub prepared: OnceLock<Vec<f64>>,
     bounds: OnceLock<Rect>,
+    paint_box: OnceLock<Rect>,
 }
 
 impl Item {
     pub fn new(id: Arc<str>, layer: Arc<str>, opacity: f64, time: f64, kind: Kind) -> Self {
-        Item { id, layer, opacity, time, kind, prepared: OnceLock::new(), bounds: OnceLock::new() }
+        Item { id, layer, opacity, time, kind, prepared: OnceLock::new(), bounds: OnceLock::new(), paint_box: OnceLock::new() }
     }
     pub fn stroke(&self) -> Option<&Stroke> {
         match &self.kind {
@@ -138,6 +139,13 @@ impl Item {
                 points: transform_points(&s.points, m),
             }),
             Kind::Picture { data, w, h, m: old } => Kind::Picture { data: data.clone(), w: *w, h: *h, m: mul(m, old) },
+        })
+    }
+    /// Kam všude prvek kreslí. Hladká čára přesahuje své uložené body, ze kterých je `bounds` (stejné jako na webu).
+    pub fn paint_box(&self) -> Rect {
+        *self.paint_box.get_or_init(|| match &self.kind {
+            Kind::Stroke(s) => curve_box(&s.points, s.size / 2.0 * s.brush.spread() + 0.5),
+            Kind::Picture { .. } => self.bounds(),
         })
     }
     pub fn bounds(&self) -> Rect {

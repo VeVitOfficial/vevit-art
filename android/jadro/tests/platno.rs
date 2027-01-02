@@ -365,6 +365,30 @@ fn png_nese_autora() {
     assert!(png_with_xmp(b"neni png", "x").is_none());
 }
 
+/// Kreslí se po pásech a do pásu jde jen to, co do něj zasahuje. Vybočení čáry za uložené body se nesmí uříznout.
+#[test]
+fn ohraniceni_zahrne_celou_hladkou_caru() {
+    use atelier_jadro::geometry::{curve_box, points_box, resample, Pt};
+    let mut over = 0;
+    for seed in 0..200u32 {
+        let mut r = seed.wrapping_mul(2_654_435_761) | 1;
+        let mut next = || {
+            r ^= r << 13;
+            r ^= r >> 17;
+            r ^= r << 5;
+            f64::from(r % 1000)
+        };
+        let points: Vec<f64> = (0..8).flat_map(|_| [next(), next(), 0.5, 0.0]).collect();
+        let b = curve_box(&points, 1e-6);
+        let raw = points_box(&points, 1e-6);
+        for q in resample(&points, 1.0).chunks_exact(4) {
+            assert!(b.contains(Pt { x: q[0], y: q[1] }), "{seed}: {} {}", q[0], q[1]);
+            over += usize::from(!raw.contains(Pt { x: q[0], y: q[1] }));
+        }
+    }
+    assert!(over > 0, "čáry ve zkoušce mají za body vybočovat");
+}
+
 #[test]
 fn casosber_konci_celou_kresbou() {
     let doc = drawing();

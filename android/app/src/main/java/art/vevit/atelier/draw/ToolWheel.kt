@@ -82,7 +82,7 @@ fun number(v: Double) = (if (v % 1.0 == 0.0) v.toLong().toString() else v.toStri
 
 private const val OUT = 116f
 private const val MID = 72f
-private const val IN = 36f
+private const val IN = 33f
 
 private enum class Knob(val label: String) { Size("Velikost"), Opacity("Krytí"), Smooth("Hladkost") }
 
@@ -156,6 +156,8 @@ fun ToolWheel(
                     val k = this.size.width / 240
                     drawCircle(hex(color), (IN - 1.5f) * k, center)
                     drawCircle(c.paper, IN * k, center, style = Stroke(3 * k))
+                    // Barva stejná jako deska by se jinak ztratila.
+                    drawCircle(c.ruleStrong, (IN - 1.5f) * k, center, style = Stroke(1 * k))
                 },
         )
         TOOLS.forEachIndexed { i, t ->
@@ -174,7 +176,8 @@ fun ToolWheel(
         Knob.entries.forEachIndexed { i, k ->
             val value = part(k, setting)
             val text = if (still) "–" else if (k == Knob.Size) number(setting.size) else percent(value)
-            At(unit, 57f, -90.0 + i * 120, 52) {
+            // Spodní dva popisky blíž ke středu, jinak je vybraný nástroj vedle překryje.
+            At(unit, listOf(56f, 52f, 50f)[i], listOf(-90.0, 39.0, 140.0)[i], 52) {
                 Column(
                     Modifier.fillMaxSize().semantics(mergeDescendants = true) {
                         contentDescription = k.label
@@ -184,8 +187,8 @@ fun ToolWheel(
                     },
                     Arrangement.Center, Alignment.CenterHorizontally,
                 ) {
-                    Txt(text, size = (13 * unit.value).sp, weight = FontWeight.SemiBold, line = (14 * unit.value).sp, max = 1)
-                    Txt(k.label, color = c.soft, size = (9.5 * unit.value).sp, line = (11 * unit.value).sp, max = 1)
+                    Txt(text, size = (12 * unit.value).sp, weight = FontWeight.SemiBold, line = (13 * unit.value).sp, max = 1)
+                    Txt(k.label, color = c.soft, size = (9 * unit.value).sp, line = (11 * unit.value).sp, max = 1)
                 }
             }
         }

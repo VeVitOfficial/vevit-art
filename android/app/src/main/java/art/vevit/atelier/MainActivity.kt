@@ -1,5 +1,6 @@
 package art.vevit.atelier
 
+import android.annotation.SuppressLint
 import android.content.ClipboardManager
 import android.content.Intent
 import android.content.res.Configuration
@@ -144,6 +145,8 @@ class MainActivity : ComponentActivity() {
     }
 
     // ---------- Klávesnice ----------
+    // Veřejná metoda Activity; lint ji hlásí jen kvůli značce uvnitř androidx.core.
+    @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val s = app.session
         if (s?.core == null || s.typing) return super.dispatchKeyEvent(event)

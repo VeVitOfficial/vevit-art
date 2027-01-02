@@ -125,6 +125,25 @@ pub fn points_box(p: &[f64], pad: f64) -> Rect {
     b.pad(pad)
 }
 
+/// Ohraničení hladké křivky z `resample`. Ta mezi uloženými body vybočí i za ně; celá ale leží
+/// v obalu řídicích bodů stejné Bézierovy křivky.
+pub fn curve_box(p: &[f64], pad: f64) -> Rect {
+    let mut b = points_box(p, 0.0);
+    let n = p.len() / STRIDE;
+    for i in 0..n.saturating_sub(1) {
+        let q = |j: usize| (p[j * STRIDE], p[j * STRIDE + 1]);
+        let (q0, q1, q2, q3) = (q(i.saturating_sub(1)), q(i), q(i + 1), q((i + 2).min(n - 1)));
+        let len = |a: (f64, f64), b: (f64, f64)| (b.0 - a.0).hypot(b.1 - a.1);
+        let chord = len(q1, q2);
+        let part = |other: f64| if other + chord > 0.0 { chord / (other + chord) / 3.0 } else { 0.0 };
+        let (t1, t2) = (part(len(q0, q1)), part(len(q2, q3)));
+        for (x, y) in [(q1.0 + (q2.0 - q0.0) * t1, q1.1 + (q2.1 - q0.1) * t1), (q2.0 - (q3.0 - q1.0) * t2, q2.1 - (q3.1 - q1.1) * t2)] {
+            b = b.unite(&Rect::new(x, y, x, y));
+        }
+    }
+    b.pad(pad)
+}
+
 // ---------- Vstup ----------
 /// Tlaková křivka: curve < 0 = stačí lehký dotek, curve > 0 = plná síla až při silném přitlačení.
 pub fn pressure_curve(p: f64, curve: f64) -> f64 {

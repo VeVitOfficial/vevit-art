@@ -7,11 +7,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -36,10 +34,9 @@ private val Night = Colors(
 val LocalColors = staticCompositionLocalOf { Day }
 val LocalText = staticCompositionLocalOf { Body }
 
-@OptIn(ExperimentalTextApi::class)
-private fun face(id: Int, weight: Int) = Font(id, FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
-val Sans = FontFamily(face(R.font.publicsans, 400), face(R.font.publicsans, 500), face(R.font.publicsans, 600))
-val Serif = FontFamily(face(R.font.newsreader, 500))
+// Pevné řezy: proměnné písmo na některých zařízeních tloušťku nepřevezme a text je vlasový.
+val Sans = FontFamily(Font(R.font.publicsans_400, FontWeight(400)), Font(R.font.publicsans_500, FontWeight(500)), Font(R.font.publicsans_600, FontWeight(600)))
+val Serif = FontFamily(Font(R.font.newsreader_500, FontWeight(500)))
 
 private val Body = TextStyle(fontFamily = Sans, fontSize = 15.sp, lineHeight = 22.sp)
 val Shape = RoundedCornerShape(2.dp)
