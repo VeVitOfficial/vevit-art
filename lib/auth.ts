@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
+import { bearerToken, createAppCode, readAppCode, type AppCode } from "@/lib/app-login";
 import { PATH_HEADER } from "@/lib/path-header";
 
 /**
@@ -17,6 +18,8 @@ export const SESSION_COOKIE = "__Host-vvart";
 export const STATE_COOKIE = "__Host-vvart-sso";
 export const SESSION_TTL_S = 7 * 24 * 60 * 60;
 export const STATE_TTL_S = 10 * 60;
+/** Aplikace pro Android si token průběžně obnovuje, nejdéle 90 dní od přihlášení. */
+export const APP_LOGIN_TTL_MS = 90 * 24 * 60 * 60 * 1000;
 
 /**
  * Volby pro smazání cookie s předponou __Host- (res.cookies.set(name, "", EXPIRED_HOST_COOKIE)).
@@ -28,7 +31,8 @@ export const SSO_TTL_MS = 60_000;
 export const STATE_PATTERN = /^[A-Za-z0-9_-]{16,64}$/;
 
 export type SessionUser = { uid: string; nick: string; email: string; name: string };
-type SessionPayload = SessionUser & { exp: number };
+/** `app` = kdy se přihlásila aplikace pro Android; cookie prohlížeče ho nemá. */
+type SessionPayload = SessionUser & { exp: number; app?: number };
 export type SsoClaims = SessionUser & { exp: number; n: string; s: string };
 
 function secret(name: "ART_SSO_SECRET" | "ART_SESSION_SECRET"): string {
@@ -88,21 +92,41 @@ export function createSessionToken(user: SessionUser, now = Date.now()): string 
   return `${body}.${hmac(body, secret("ART_SESSION_SECRET"))}`;
 }
 
-function readSessionToken(token: string | undefined, now = Date.now()): SessionUser | null {
+/** Token aplikace přihlášené v čase `since`; null, když je potřeba přihlásit se znovu. */
+export function createAppToken(user: SessionUser, since: number, now = Date.now()): string | null {
+  const exp = Math.min(now + SESSION_TTL_S * 1000, since + APP_LOGIN_TTL_MS);
+  if (exp <= now) return null;
+  const payload: SessionPayload = { uid: user.uid, nick: user.nick, email: user.email, name: user.name, exp, app: since };
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  return `${body}.${hmac(body, secret("ART_SESSION_SECRET"))}`;
+}
+
+export const issueAppCode = (user: SessionUser, challenge: string) => createAppCode(user, challenge, secret("ART_SESSION_SECRET"));
+export const openAppCode = (code: string, verifier: string): AppCode | null => readAppCode(code, verifier, secret("ART_SESSION_SECRET"));
+
+function readSessionToken(token: string | undefined, now = Date.now()): (SessionUser & { app?: number }) | null {
   if (!token || !isSsoConfigured()) return null;
   const json = verifySigned(token, secret("ART_SESSION_SECRET"));
   if (json == null) return null;
   try {
     const p = JSON.parse(json) as SessionPayload;
     if (typeof p.exp !== "number" || p.exp < now || !isStr(p.uid, 64)) return null;
-    return { uid: p.uid, nick: p.nick ?? "", email: p.email ?? "", name: p.name ?? "" };
+    return {
+      uid: p.uid, nick: p.nick ?? "", email: p.email ?? "", name: p.name ?? "",
+      ...(typeof p.app === "number" ? { app: p.app } : {}),
+    };
   } catch {
     return null;
   }
 }
 
-/** Přihlášený uživatel z cookie, nebo null. Pro server komponenty i route handlery. */
-export async function getSession(): Promise<SessionUser | null> {
+/**
+ * Přihlášený uživatel z cookie nebo z tokenu aplikace, jinak null. Pro server komponenty i route handlery.
+ * Požadavek s hlavičkou Bearer se na cookie nikdy nedívá: kontrola původu se u něj přeskakuje.
+ */
+export async function getSession(): Promise<(SessionUser & { app?: number }) | null> {
+  const bearer = bearerToken((await headers()).get("authorization"));
+  if (bearer !== null) return readSessionToken(bearer);
   const store = await cookies();
   return readSessionToken(store.get(SESSION_COOKIE)?.value);
 }

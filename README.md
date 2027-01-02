@@ -35,13 +35,20 @@ Aplikace pro umělce na `/atelier`: kreslení, portfolio, Zákulisí a Discord. 
 
 ### Aplikace pro Android (APK)
 
-Složka `android` je tenký obal: otevře `vevit.art/atelier` na celou obrazovku přes Chrome (Trusted Web Activity). Nová verze webu
-se proto v aplikaci projeví sama, nové APK je potřeba jen při změně ikony, názvu nebo obalu (zvyš `versionCode`).
+Složka `android` je samostatná nativní aplikace: obrazovky v Kotlinu (Jetpack Compose, `android/app`), kreslení v Rustu (`android/jadro`).
+Umí plátno a kresby, a to i bez internetu a bez účtu. Komunita, Portfolio a Zákulisí se zatím otevírají na webu.
+Formát kresby je stejný jako na webu, takže tutéž kresbu jde otevřít v obou. Změna plátna na webu (`lib/studio/draw`) se do aplikace
+nepřenese sama: uprav i jádro a vydej nové APK se zvýšeným `versionCode`.
 
-- Sestavení: JDK 17+, Android SDK 36, Gradle 8.14 a ve složce `android` příkaz `gradle assembleRelease`.
+- Sestavení: JDK 17+, Android SDK 36, NDK 27 nebo novější, Gradle 9.5 a Rust s cíli
+  `rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android`. Ve složce `android` pak `gradle assembleRelease`.
+- Testy: `cargo test` v `android/jadro` a `gradle testDebugUnitTest` v `android`. Shodu s webem hlídá `tests/shoda_s_webem.rs`;
+  po změně plátna na webu nejdřív obnov vzor příkazem `node android/jadro/tests/shoda.mjs`.
+- Vývoj proti místnímu webu: `gradle installDebug -Pweb=http://localhost:3000` a `adb reverse tcp:3000 tcp:3000`. Vývojová verze se instaluje vedle vydané.
+- Přihlášení: aplikace otevře prohlížeč na `/api/auth/app`, dostane jednorázový kód a vymění ho za token (`lib/app-login.ts`). Heslo nikdy nevidí.
 - Podpis: `ATELIER_KEYSTORE` (cesta ke klíči) a `ATELIER_KEYSTORE_PASSWORD`. Klíč do repa nepatří. Bez něj nejde nainstalovanou aplikaci aktualizovat.
 - Stažení z webu: podepsané APK patří do `public/vevit-atelier.apk`, odkaz na něj je v `components/studio/AndroidApp.tsx`.
-- `public/.well-known/assetlinks.json` obsahuje otisk klíče. Bez shody Android ukáže nahoře adresní řádek. Při vydání na Google Play přidej i otisk z Play App Signing.
+- `public/.well-known/assetlinks.json` obsahuje otisk klíče. Bez shody se odkazy na plátno a kresby otevřou v prohlížeči místo v aplikaci. Při vydání na Google Play přidej i otisk z Play App Signing.
 
 ### Discord
 

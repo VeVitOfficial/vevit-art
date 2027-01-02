@@ -1,0 +1,30 @@
+[package]
+name = "atelier-jadro"
+version = "2.0.0"
+edition = "2021"
+publish = false
+description = "Kreslicí jádro aplikace VeVit Ateliér: dokument, štětce, vrstvy, gesta a export."
+
+[lib]
+name = "atelier_jadro"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+tiny-skia = { version = "0.11", default-features = false, features = ["std", "simd"] }
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = { version = "1", features = ["raw_value"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+base64 = "0.22"
+getrandom = "0.3"
+jni = "0.21"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "unwind" # chybu na hranici s Kotlinem chytáme, aplikace kvůli ní nespadne
+strip = "symbols"
+
+# Testy kreslí milióny bodů, bez optimalizace by trvaly minuty.
+[profile.dev]
+opt-level = 2

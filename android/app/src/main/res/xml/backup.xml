@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Přihlášení zůstává jen v tomhle zařízení, kresby a nastavení se zálohují. -->
+<data-extraction-rules>
+    <cloud-backup><exclude domain="sharedpref" path="ucet.xml" /></cloud-backup>
+    <device-transfer><exclude domain="sharedpref" path="ucet.xml" /></device-transfer>
+</data-extraction-rules>

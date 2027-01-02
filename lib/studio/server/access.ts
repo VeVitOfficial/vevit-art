@@ -1,16 +1,21 @@
 import "server-only";
+import { bearerToken } from "@/lib/app-login";
 import { isAllowedOrigin } from "@/lib/origin";
 import { json } from "@/lib/zakulisi/api";
 import { getPortalAccess, type PortalAccess } from "@/lib/zakulisi/access";
 
 export type ArtistAccess = Extract<PortalAccess, { state: "ok" }>;
 
-/** API aplikace: přihlášený umělec (stejný přístup jako Zákulisí), u zápisu i povolený původ. */
+/**
+ * API aplikace: přihlášený umělec (stejný přístup jako Zákulisí), u zápisu i povolený původ.
+ * Aplikace pro Android původ neposílá; hlásí se tokenem, který cizí web v prohlížeči poslat neumí.
+ */
 export async function requireArtist(
   request: Request, opts: { admin?: boolean } = {},
 ): Promise<{ ok: true; access: ArtistAccess } | { ok: false; response: Response }> {
   const no = (error: string, status: number) => ({ ok: false as const, response: json({ error }, status) });
-  if (request.method !== "GET" && !isAllowedOrigin(request)) return no("Nepovolený původ", 403);
+  const app = bearerToken(request.headers.get("authorization")) !== null;
+  if (request.method !== "GET" && !app && !isAllowedOrigin(request)) return no("Nepovolený původ", 403);
   const access = await getPortalAccess();
   if (access.state === "anon") return no("Přihlaš se prosím VeVit účtem.", 401);
   if (access.state === "unavailable") return no("Přístup teď nejde ověřit. Zkus to za chvíli.", 503);
