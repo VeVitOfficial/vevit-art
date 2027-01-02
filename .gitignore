@@ -33,3 +33,6 @@ yarn-error.log*
 /.wrangler/
 /dist/
 /.vinext/
+
+# pracovní soubory Supabase CLI
+supabase/.temp/
