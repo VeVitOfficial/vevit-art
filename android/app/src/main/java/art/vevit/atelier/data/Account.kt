@@ -11,14 +11,15 @@ import org.json.JSONObject
 import java.security.MessageDigest
 import java.security.SecureRandom
 
-data class User(val uid: String, val artist: String)
+/** [admin] smí nastavovat kanály Komunity, [discord] je pozvánka na server. */
+data class User(val uid: String, val artist: String, val admin: Boolean = false, val discord: String? = null)
 
 /** Přihlášení VeVit účtem: web v prohlížeči účet ověří a aplikaci předá jednorázový kód (viz lib/app-login.ts). */
 class Account(private val prefs: SharedPreferences) {
     val token: String? get() = prefs.getString("token", null)
 
     /** Účet, jehož kresby aplikace ukazuje. Zůstává i po vypršení tokenu, aby kresby nezmizely. */
-    var user by mutableStateOf(prefs.getString("uid", null)?.let { User(it, prefs.getString("artist", null) ?: "Umělec") })
+    var user by mutableStateOf(prefs.getString("uid", null)?.let { User(it, prefs.getString("artist", null) ?: "Umělec", prefs.getBoolean("admin", false), prefs.getString("discord", null)) })
         private set
 
     /** Token vypršel, je potřeba se přihlásit znovu. */
@@ -54,11 +55,13 @@ class Account(private val prefs: SharedPreferences) {
     }
 
     private fun save(me: JSONObject, token: String): User {
-        val next = User(me.getString("uid"), me.getString("artist"))
+        val next = User(me.getString("uid"), me.getString("artist"), me.optBoolean("admin"), if (me.has("discord")) me.text("discord") else null)
         prefs.edit {
             putString("token", if (me.isNull("token")) token else me.getString("token"))
             putString("uid", next.uid)
             putString("artist", next.artist)
+            putBoolean("admin", next.admin)
+            putString("discord", next.discord)
         }
         user = next
         expired = false

@@ -3,12 +3,14 @@
 // nahrává je scripts/publish-art.mjs). Obrázek se vydá jen když:
 //   1) má platný podpis a nevypršel (lib/art-token.ts),
 //   2) ho načítá prohlížeč jako obrázek na stránce vevit.art
-//      (ne přímé otevření URL, ne cizí web, ne skript).
+//      (ne přímé otevření URL, ne cizí web, ne skript), nebo umělec přihlášený v aplikaci pro Android.
 //
 // Proměnné prostředí: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ART_TOKEN_SECRET
 
+import { bearerToken } from "@/lib/app-login";
 import { verifyArtToken } from "@/lib/art-token";
 import { ART_BUCKET, isValidArtPath } from "@/lib/art-path";
+import { requireArtist } from "@/lib/studio/server/access";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 const AI_POLICY_URL = "https://vevit.art/ai-policy";
@@ -36,6 +38,9 @@ function isEmbeddedOnOurSite(req: Request): boolean {
   }
 }
 
+/** Aplikace pro Android není prohlížeč a Sec-Fetch neposílá: prokáže se tokenem umělce. */
+const isArtistInApp = async (req: Request) => bearerToken(req.headers.get("authorization")) !== null && (await requireArtist(req)).ok;
+
 export async function GET(req: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params;
   const storagePath = path.join("/");
@@ -46,7 +51,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ path: st
   if (!verifyArtToken(storagePath, url.searchParams.get("e"), url.searchParams.get("s"))) {
     return deny(); // vypršelý nebo podvržený odkaz
   }
-  if (!isEmbeddedOnOurSite(req)) {
+  if (!isEmbeddedOnOurSite(req) && !(await isArtistInApp(req))) {
     return deny(); // přímé otevření, cizí web nebo skript
   }
 

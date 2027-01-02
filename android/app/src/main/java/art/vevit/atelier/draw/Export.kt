@@ -64,6 +64,14 @@ object Export {
         return out
     }
 
+    /** JPEG na papíře, delší strana [edge] bodů a nejvýš [max] bajtů: pro Discord a portfolio. */
+    fun jpeg(doc: DocRef, edge: Int, max: Int, mark: String?): ByteArray {
+        val size = doc.size(64.0, edge.toDouble()) ?: throw IOException("Plátno je prázdné.")
+        val image = doc.image(size)
+        if (mark != null) watermark(image, mark)
+        return Pictures.jpeg(image, max).also { image.recycle() }
+    }
+
     private fun watermark(b: Bitmap, text: String) {
         val size = max(14f, max(b.width, b.height) * 0.018f)
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = size; textAlign = Paint.Align.RIGHT; isFakeBoldText = true }

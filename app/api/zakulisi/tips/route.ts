@@ -1,5 +1,6 @@
 import { createElement } from "react";
 import PortalTipTemplate from "@/emails/portal-tip-template";
+import { bearerToken } from "@/lib/app-login";
 import { isAllowedOrigin } from "@/lib/origin";
 import { getResend } from "@/lib/resend";
 import { artistNameFor, getPortalAccess } from "@/lib/zakulisi/access";
@@ -14,7 +15,9 @@ const json = (body: unknown, status = 200) => Response.json(body, { status, head
 
 /** POST /api/zakulisi/tips — umělec pošle tip ke schválení. */
 export async function POST(request: Request) {
-  if (!isAllowedOrigin(request)) return json({ error: "Nepovolený původ" }, 403);
+  // Aplikace pro Android původ neposílá; hlásí se tokenem, který cizí web v prohlížeči poslat neumí.
+  const app = bearerToken(request.headers.get("authorization")) !== null;
+  if (!app && !isAllowedOrigin(request)) return json({ error: "Nepovolený původ" }, 403);
 
   const access = await getPortalAccess();
   if (access.state === "anon") return json({ error: "Přihlaste se VeVit účtem" }, 401);

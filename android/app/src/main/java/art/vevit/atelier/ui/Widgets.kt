@@ -1,5 +1,8 @@
 package art.vevit.atelier.ui
 
+import android.os.Build
+import android.view.ViewGroup
+import android.view.WindowManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,27 +13,42 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -48,12 +66,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
@@ -61,11 +83,23 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
 
 @Composable
 fun Txt(
@@ -222,11 +256,12 @@ fun Range(label: String, value: Double, text: String, min: Double = 0.0, max: Do
     }
 }
 
-/** Textové pole. Změnu hlásí průběžně, [onDone] po potvrzení nebo opuštění. */
+/** Textové pole. Změnu hlásí průběžně, [onDone] po potvrzení nebo opuštění. S [lines] nad jedna je víceřádkové. */
 @Composable
 fun Input(
     value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, label: String, max: Int = 200, plain: Boolean = false,
-    weight: FontWeight = FontWeight.Normal, onFocus: (Boolean) -> Unit = {}, onDone: () -> Unit = {},
+    weight: FontWeight = FontWeight.Normal, lines: Int = 1, hint: String = "", bad: Boolean = false, type: KeyboardType = KeyboardType.Text,
+    onFocus: (Boolean) -> Unit = {}, onDone: () -> Unit = {},
 ) {
     val c = C.now
     val focus = LocalFocusManager.current
@@ -234,7 +269,7 @@ fun Input(
     val leave by rememberUpdatedState(onFocus)
     DisposableEffect(Unit) { onDispose { if (inside) leave(false) } }
     BasicTextField(
-        value, { if (it.length <= max) onChange(it) },
+        value, { onChange(it.take(max)) },
         modifier.semantics { contentDescription = label }.onFocusChanged {
             if (it.isFocused != inside) {
                 inside = it.isFocused
@@ -243,11 +278,101 @@ fun Input(
             }
         }.then(
             if (plain) Modifier.padding(horizontal = 4.dp)
-            else Modifier.clip(Shape).background(c.light).border(1.dp, if (inside) c.accent else c.ruleStrong, Shape).padding(horizontal = 12.dp, vertical = 11.dp),
+            else Modifier.clip(Shape).background(c.light).border(1.dp, if (bad) c.danger else if (inside) c.accent else c.ruleStrong, Shape).padding(horizontal = 12.dp, vertical = 11.dp),
         ).defaultMinSize(minHeight = 22.dp),
-        textStyle = LocalText.current.copy(fontSize = 16.sp, fontWeight = weight), singleLine = true, cursorBrush = SolidColor(c.accent),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions { focus.clearFocus() },
+        textStyle = LocalText.current.copy(fontSize = 16.sp, fontWeight = weight), singleLine = lines == 1, minLines = lines, cursorBrush = SolidColor(c.accent),
+        keyboardOptions = KeyboardOptions(
+            capitalization = if (type == KeyboardType.Uri) KeyboardCapitalization.None else KeyboardCapitalization.Sentences, keyboardType = type,
+            imeAction = if (lines == 1) ImeAction.Done else ImeAction.Default,
+        ),
+        keyboardActions = KeyboardActions { focus.clearFocus() },
+        decorationBox = { field ->
+            Box {
+                if (value.isEmpty() && hint.isNotEmpty()) Txt(hint, color = c.faint, size = 16.sp, max = if (lines == 1) 1 else Int.MAX_VALUE)
+                field()
+            }
+        },
     )
+}
+
+/** Výběr jedné možnosti z rozbalovací nabídky. */
+@Composable
+fun <T> Select(label: String, options: List<Pair<T, String>>, value: T, modifier: Modifier = Modifier, onChange: (T) -> Unit) {
+    val c = C.now
+    var open by remember { mutableStateOf(false) }
+    var width by remember { mutableIntStateOf(0) }
+    val now = options.find { it.first == value }?.second ?: ""
+    Box(modifier) {
+        Row(
+            Modifier.fillMaxWidth().onSizeChanged { width = it.width }.clip(Shape).background(c.light).border(1.dp, c.ruleStrong, Shape)
+                .clickable(role = Role.DropdownList) { open = true }.semantics { contentDescription = label; stateDescription = now }.padding(horizontal = 12.dp, vertical = 11.dp),
+            Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
+        ) {
+            Txt(now, Modifier.weight(1f), size = 16.sp, max = 1)
+            Icon(Ic.Down, c.soft, 16.dp)
+        }
+        if (open) Popup(Below, { open = false }, PopupProperties(focusable = true)) {
+            Column(Modifier.width(with(LocalDensity.current) { width.toDp() }).heightIn(max = 340.dp).surface().verticalScroll(rememberScrollState())) {
+                options.forEach { (id, text) ->
+                    Box(Modifier.fillMaxWidth().heightIn(min = 46.dp).background(if (id == value) c.deep else c.paper).clickable(role = Role.Button) { open = false; onChange(id) }.padding(12.dp, 8.dp), Alignment.CenterStart) {
+                        Txt(text, weight = if (id == value) FontWeight.SemiBold else FontWeight.Normal)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Pod prvkem, a když se tam nabídka nevejde, nad ním. */
+private object Below : PopupPositionProvider {
+    override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
+        val fits = anchorBounds.bottom + popupContentSize.height <= windowSize.height
+        return IntOffset(anchorBounds.left, if (fits) anchorBounds.bottom else (anchorBounds.top - popupContentSize.height).coerceAtLeast(0))
+    }
+}
+
+/** Popisek nad polem a chyba nebo nápověda pod ním. */
+@Composable
+fun Field(label: String, modifier: Modifier = Modifier, hint: String? = null, error: String? = null, content: @Composable () -> Unit) =
+    Column(modifier, Arrangement.spacedBy(6.dp)) {
+        Txt(label, size = 14.sp, weight = FontWeight.SemiBold)
+        content()
+        error?.let { Alert(it) } ?: hint?.let { Txt(it, color = C.now.faint, size = 13.sp) }
+    }
+
+@Composable
+fun Alert(text: String, modifier: Modifier = Modifier) = Txt(text, modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = C.now.danger, size = 14.sp)
+
+/** Okno přes celý displej. Okraje systémových lišt bere z hlavního okna. */
+@Composable
+fun FullDialog(onClose: () -> Unit, content: @Composable (PaddingValues) -> Unit) {
+    val insets = WindowInsets.safeDrawing.asPaddingValues()
+    Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        // Bez tohohle systém okno odsune pod stavovou lištu, ale výšku mu nechá: spodek by byl mimo displej.
+        SideEffect {
+            window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            if (Build.VERSION.SDK_INT >= 30) window?.attributes = window.attributes.apply {
+                fitInsetsTypes = 0
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            }
+        }
+        content(insets)
+    }
+}
+
+private fun PaddingValues.sides() = PaddingValues(calculateStartPadding(LayoutDirection.Ltr), 0.dp, calculateEndPadding(LayoutDirection.Ltr), calculateBottomPadding())
+
+/** Nabídka vysunutá ze spodního okraje. */
+@Composable
+fun Sheet(onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) = FullDialog(onClose) { insets ->
+    Box(Modifier.fillMaxSize().padding(top = insets.calculateTopPadding()).pointerInput(Unit) { detectTapGestures { onClose() } }, Alignment.BottomCenter) {
+        Column(
+            Modifier.widthIn(max = 560.dp).fillMaxWidth().solid().background(C.now.paper, RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)).verticalScroll(rememberScrollState())
+                .padding(insets.sides()).padding(16.dp),
+            Arrangement.spacedBy(8.dp), content = content,
+        )
+    }
 }
 
 fun hex(c: String): Color = Color(android.graphics.Color.parseColor(c))

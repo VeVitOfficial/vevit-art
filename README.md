@@ -36,7 +36,8 @@ Aplikace pro umělce na `/atelier`: kreslení, portfolio, Zákulisí a Discord. 
 ### Aplikace pro Android (APK)
 
 Složka `android` je samostatná nativní aplikace: obrazovky v Kotlinu (Jetpack Compose, `android/app`), kreslení v Rustu (`android/jadro`).
-Umí plátno a kresby, a to i bez internetu a bez účtu. Komunita, Portfolio a Zákulisí se zatím otevírají na webu.
+Plátno a kresby fungují i bez internetu a bez účtu. Portfolio, Komunita a Zákulisí potřebují přihlášení a data berou ze stejného API jako web
+(`app/api/studio`), naposledy načtené Zákulisí jde číst i bez internetu. Přehled a Barvy jako samostatné stránky jsou jen na webu.
 Formát kresby je stejný jako na webu, takže tutéž kresbu jde otevřít v obou. Změna plátna na webu (`lib/studio/draw`) se do aplikace
 nepřenese sama: uprav i jádro a vydej nové APK se zvýšeným `versionCode`.
 
@@ -48,7 +49,7 @@ nepřenese sama: uprav i jádro a vydej nové APK se zvýšeným `versionCode`.
 - Přihlášení: aplikace otevře prohlížeč na `/api/auth/app`, dostane jednorázový kód a vymění ho za token (`lib/app-login.ts`). Heslo nikdy nevidí.
 - Podpis: `ATELIER_KEYSTORE` (cesta ke klíči) a `ATELIER_KEYSTORE_PASSWORD`. Klíč do repa nepatří. Bez něj nejde nainstalovanou aplikaci aktualizovat.
 - Stažení z webu: podepsané APK patří do `public/vevit-atelier.apk`, odkaz na něj je v `components/studio/AndroidApp.tsx`.
-- `public/.well-known/assetlinks.json` obsahuje otisk klíče. Bez shody se odkazy na plátno a kresby otevřou v prohlížeči místo v aplikaci. Při vydání na Google Play přidej i otisk z Play App Signing.
+- `public/.well-known/assetlinks.json` obsahuje otisk klíče. Bez shody se odkazy na části Ateliéru otevřou v prohlížeči místo v aplikaci. Při vydání na Google Play přidej i otisk z Play App Signing.
 
 ### Discord
 
