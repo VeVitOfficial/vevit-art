@@ -29,8 +29,10 @@ Aplikace pro umělce na `/atelier`: kreslení, portfolio, Zákulisí a Discord. 
 
 - V kódu a databázi zůstal pracovní název `studio`, uživatel ho nikde nevidí.
 - Kód: `app/(studio)`, `components/studio`, `lib/studio`, `app/api/studio`, vzhled `styles/studio.css`.
-- Databáze: `supabase/migrations/0013_studio.sql` a `0014_komunita_kanaly.sql` (nové tabulky a soukromý bucket `studio-drawings`, nic stávajícího nemění).
+- Databáze: migrace `0013_studio` a `0014_komunita_kanaly` v `supabase/migrations` (nové tabulky a soukromý bucket `studio-drawings`, nic stávajícího nemění).
   Bez ní jde kreslit a ukládat do zařízení, ale ne do účtu.
+- Soubory migrací začínají časem ve tvaru `RRRRMMDDHHMMSS_`, který musí sedět s historií v databázi, a nová musí být nejnovější.
+  Sloučení do `main` je přes propojení se Supabase samo spustí na ostré databázi (kontrola „Supabase Preview“).
 - Kresby se ukládají nejdřív do zařízení (IndexedDB) a pak do účtu. Plátno a seznam kreseb fungují i bez internetu.
 
 ### Aplikace pro Android (APK)

@@ -1,4 +1,4 @@
-// Sestaví supabase/migrations/0010_seed_portfolios.sql z obsahu dnešních portfolií.
+// Sestaví supabase/migrations/20261219010622_0010_seed_portfolios.sql z obsahu dnešních portfolií.
 // Rozměry obrázků čte z bucketu "art" (jen čtení). Spuštění:
 //   node --no-warnings --env-file=.env.local scripts/build-portfolio-seed.mjs
 import { writeFile } from "node:fs/promises";
@@ -114,5 +114,5 @@ for (const r of rows) {
     "  content = excluded.content, updated_at = now();\n\n";
   console.log(r.nick, "ok:", parsed.content.gallery.length, "obrázků v galerii,", parsed.content.experiences.length, "zkušenosti");
 }
-await writeFile(new URL("../supabase/migrations/0010_seed_portfolios.sql", import.meta.url), sql);
-console.log("zapsáno: supabase/migrations/0010_seed_portfolios.sql");
+await writeFile(new URL("../supabase/migrations/20261219010622_0010_seed_portfolios.sql", import.meta.url), sql);
+console.log("zapsáno: supabase/migrations/20261219010622_0010_seed_portfolios.sql");
