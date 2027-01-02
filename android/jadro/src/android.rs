@@ -444,6 +444,13 @@ extern "system" fn Java_art_vevit_atelier_core_Core_colorName(mut env: JNIEnv, _
     })
 }
 #[no_mangle]
+extern "system" fn Java_art_vevit_atelier_core_Core_markdown(mut env: JNIEnv, _: JClass, source: JString) -> jstring {
+    guard(null_mut(), || {
+        let blocks = crate::markdown::parse(&text(&mut env, &source)?);
+        Some(java_text(&env, blocks.to_string()))
+    })
+}
+#[no_mangle]
 extern "system" fn Java_art_vevit_atelier_core_Core_colorParse(mut env: JNIEnv, _: JClass, input: JString) -> jstring {
     guard(null_mut(), || {
         let hex = color::normalize_hex(&text(&mut env, &input)?)?;

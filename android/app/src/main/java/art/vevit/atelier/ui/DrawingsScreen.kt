@@ -12,15 +12,10 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -37,7 +32,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -50,18 +44,16 @@ import java.text.DateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Seznam kreseb: úvodní obrazovka aplikace. */
+/** Seznam kreseb: úvodní část aplikace. */
 @Composable
-fun DrawingsScreen(app: App, onOpen: (String?) -> Unit, onSignIn: () -> Unit, onWeb: (String) -> Unit) {
+fun DrawingsScreen(app: App, onOpen: (String?) -> Unit, onSignIn: () -> Unit) {
     val lib = app.library
     val list = lib.list
-    val insets = WindowInsets.safeDrawing.asPaddingValues()
-    val dir = LocalLayoutDirection.current
-    BoxWithConstraints(Modifier.fillMaxSize().background(C.now.paper)) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
         val side = if (maxWidth >= 720.dp) 40.dp else 20.dp
         LazyVerticalGrid(
             GridCells.Adaptive(if (maxWidth >= 720.dp) 200.dp else 148.dp), Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(insets.calculateStartPadding(dir) + side, insets.calculateTopPadding() + 24.dp, insets.calculateEndPadding(dir) + side, insets.calculateBottomPadding() + 32.dp),
+            contentPadding = PaddingValues(side, 24.dp, side, 32.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
@@ -77,17 +69,6 @@ fun DrawingsScreen(app: App, onOpen: (String?) -> Unit, onSignIn: () -> Unit, on
                 }
             }
             items(list.orEmpty(), key = { it.id }) { Card(app, it, onOpen) }
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Column {
-                    Rule()
-                    Txt("Zbytek Ateliéru je zatím na webu", Modifier.padding(top = 20.dp, bottom = 8.dp), color = C.now.soft, size = 14.sp)
-                    Wrap {
-                        Chip("Komunita", Ic.Chat) { onWeb("/atelier/komunita") }
-                        Chip("Portfolio", Ic.Portfolio) { onWeb("/atelier/portfolio") }
-                        Chip("Zákulisí", Ic.Book) { onWeb("/atelier/zakulisi") }
-                    }
-                }
-            }
         }
     }
 }
@@ -98,7 +79,7 @@ private fun Account(app: App, onSignIn: () -> Unit) {
     var leaving by remember { mutableStateOf(false) }
     when {
         user == null -> Column(Modifier.fillMaxWidth().background(C.now.deep, Shape).padding(16.dp), Arrangement.spacedBy(10.dp)) {
-            Txt("Kreslit můžeš hned. S VeVit účtem se kresby zálohují a uvidíš je i na webu a v dalších zařízeních.")
+            Txt("Kreslit můžeš hned. S VeVit účtem se kresby zálohují, uvidíš je i na webu a otevře se ti portfolio, komunita a Zákulisí.")
             Button("Přihlásit se", ghost = true, onClick = onSignIn)
         }
         app.account.expired -> Column(Modifier.fillMaxWidth().background(C.now.deep, Shape).padding(16.dp), Arrangement.spacedBy(10.dp)) {
@@ -107,7 +88,7 @@ private fun Account(app: App, onSignIn: () -> Unit) {
         }
         leaving -> Wrap {
             Txt("Odhlásit? Kresby v zařízení zůstanou a ukážou se po přihlášení.", size = 14.sp)
-            Link("Odhlásit") { leaving = false; app.account.signOut(); app.library.load() }
+            Link("Odhlásit") { leaving = false; app.signOut() }
             Link("Nechat") { leaving = false }
         }
         else -> Row(verticalAlignment = Alignment.CenterVertically) {

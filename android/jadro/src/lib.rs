@@ -10,4 +10,5 @@ pub mod engine;
 pub mod export;
 pub mod geometry;
 pub mod image_data;
+pub mod markdown;
 pub mod screen;

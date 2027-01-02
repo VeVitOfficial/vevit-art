@@ -30,7 +30,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Odkazy na plátno a kresby se otevřou rovnou v aplikaci, zbytek Ateliéru zůstává v prohlížeči. -->
+            <!-- Odkazy na části Ateliéru, které aplikace umí, se otevřou rovnou v ní, ostatní v prohlížeči. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -39,6 +39,10 @@
                 <data android:host="vevit.art" />
                 <data android:path="/atelier/platno" />
                 <data android:path="/atelier/kresby" />
+                <data android:path="/atelier/portfolio" />
+                <data android:path="/atelier/komunita" />
+                <data android:path="/atelier/zakulisi" />
+                <data android:pathPrefix="/atelier/zakulisi/" />
             </intent-filter>
             <!-- Návrat z přihlášení v prohlížeči. -->
             <intent-filter>

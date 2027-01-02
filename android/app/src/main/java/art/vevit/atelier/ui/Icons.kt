@@ -56,6 +56,14 @@ enum class Ic(d: String, val line: Float = 1.7f) {
     Chat("M4 5h16v11H10l-5 4v-4H4z"),
     Portfolio("M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15.5 9h.01"),
     Book("M12 6.5C10 5 7 4.5 3.5 4.5v13.5c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13.5c-3.5 0-6.5.5-8.5 2zM12 6.5V20"),
+    Hash("M5 9h15M4 15h15M10 4L8 20M16 4l-2 16"),
+    Megaphone("M4 10v4h3l9 4V6l-9 4zM19 10v4M8 14l1 5h2"),
+    Speaker("M4 10v4h4l5 4V6l-5 4zM16 9c1.500 2 1.500 4 0 6M18.500 6.500c3 3.500 3 7.500 0 11"),
+    Forum("M3 5h12v8H8l-3 3v-3H3zM17 9h4v8h-2v3l-3-3h-5"),
+    Thread("M6 4v9a3 3 0 0 0 3 3h9M14 12l4 4-4 4"),
+    Reply("M9 6l-5 5 5 5M4 11h9a7 7 0 0 1 7 7v1"),
+    Smile("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.500 10h.01M15.500 10h.01M8 14c2 3 6 3 8 0"),
+    Star("M12 4l2.500 5.200 5.500.800-4 4 1 5.700-5-2.700-5 2.700 1-5.700-4-4 5.500-.800z"),
     ;
 
     val path: Path by lazy { PathParser().parsePathString(d).toPath() }

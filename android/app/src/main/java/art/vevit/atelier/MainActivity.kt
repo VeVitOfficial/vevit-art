@@ -3,7 +3,6 @@ package art.vevit.atelier
 import android.annotation.SuppressLint
 import android.content.ClipboardManager
 import android.content.Intent
-import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.view.KeyEvent
@@ -13,9 +12,13 @@ import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -28,13 +31,13 @@ import art.vevit.atelier.draw.TOOLS
 import art.vevit.atelier.draw.set
 import art.vevit.atelier.draw.sizeToSlider
 import art.vevit.atelier.draw.sliderToSize
-import art.vevit.atelier.ui.DrawingsScreen
+import art.vevit.atelier.ui.Shell
 import art.vevit.atelier.ui.Theme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Jediné okno aplikace: seznam kreseb, nebo otevřené plátno pod ovládáním. */
+/** Jediné okno aplikace: její části s lištou, nebo otevřené plátno pod ovládáním. */
 class MainActivity : ComponentActivity() {
     private val app get() = application as App
     private lateinit var canvas: CanvasHost
@@ -62,13 +65,22 @@ class MainActivity : ComponentActivity() {
                 // Pomocné čáry se mění s každým pohybem pera, rozhraní se kvůli nim nepřekresluje.
                 LaunchedEffect(s) { snapshotFlow { s?.overlay ?: FloatArray(0) }.collect(canvas::overlay) }
                 LaunchedEffect(s == null) { fullscreen(s != null) }
-                if (s == null) DrawingsScreen(app, { app.openDrawing(it) }, { browse(app.account.begin()) }, { browse(BuildConfig.WEB + it) })
-                else DrawScreen(app, s, { app.closeDrawing() }) { app.openDrawing(null) }
+                val night = isSystemInDarkTheme()
+                LaunchedEffect(night) { tint(night) }
+                CompositionLocalProvider(LocalUriHandler provides links) {
+                    if (s == null) Shell(app, { browse(app.account.begin()) }, ::go)
+                    else DrawScreen(app, s, { app.closeDrawing() }) { app.openDrawing(null) }
+                }
             }
         }
         // Systém mohl aplikaci na pozadí ukončit: otevře se zpátky rozdělaná kresba.
-        if (savedInstanceState == null) handle(intent)
-        else if (app.session == null) savedInstanceState.getString("kresba")?.takeIf { it.isNotEmpty() && app.store.get(it) != null }?.let { app.openDrawing(it) }
+        if (savedInstanceState == null) return handle(intent)
+        if (app.restored) return
+        app.restored = true
+        app.tab = Tab.entries.find { it.name == savedInstanceState.getString("cast") } ?: Tab.Drawings
+        app.community?.opened = savedInstanceState.getString("kanal")
+        app.backstage?.slug = savedInstanceState.getString("navod")
+        if (app.session == null) savedInstanceState.getString("kresba")?.takeIf { it.isNotEmpty() && app.store.get(it) != null }?.let { app.openDrawing(it) }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -79,6 +91,9 @@ class MainActivity : ComponentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString("kresba", app.session?.id)
+        outState.putString("cast", app.tab.name)
+        outState.putString("kanal", app.community?.opened)
+        outState.putString("navod", app.backstage?.slug)
     }
 
     override fun onStart() {
@@ -90,6 +105,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         app.session?.flush()
+        app.portfolio?.keep()
     }
 
     override fun onTrimMemory(level: Int) {
@@ -101,16 +117,50 @@ class MainActivity : ComponentActivity() {
         val uri = intent.data ?: return
         when {
             uri.scheme == "vevit-atelier" -> uri.getQueryParameter("code")?.let(::signIn)
-            uri.path == "/atelier/platno" -> app.openDrawing(uri.getQueryParameter("id")?.takeIf { ID.matches(it) }, uri.getQueryParameter("tema")?.take(120) ?: "")
-            else -> app.closeDrawing()
+            !section(uri) -> app.closeDrawing()
         }
         // Zpracovaný odkaz se po otočení nebo návratu nesmí provést znovu.
         setIntent(Intent(this, javaClass))
     }
 
+    /** Otevře část aplikace, které adresa na webu odpovídá. Jinou nechá na prohlížeči. */
+    private fun section(uri: Uri): Boolean {
+        val path = uri.path?.trimEnd('/') ?: return false
+        if (path == "/atelier/platno") {
+            app.openDrawing(uri.getQueryParameter("id")?.takeIf { ID.matches(it) }, uri.getQueryParameter("tema")?.take(120) ?: "")
+            return true
+        }
+        val tab = Tab.entries.find { it.path == path } ?: Tab.Backstage.takeIf { path.startsWith("${it.path}/") } ?: return false
+        app.closeDrawing()
+        app.tab = tab
+        if (tab == Tab.Community) uri.getQueryParameter("kanal")?.takeIf { CHANNEL.matches(it) }?.let { app.community?.open(it) }
+        if (tab == Tab.Backstage) app.backstage?.slug = path.removePrefix(tab.path).trim('/').ifEmpty { null }
+        return true
+    }
+
+    /** Odkaz z aplikace: buď její vlastní část, nebo web. Cesta bez adresy patří na web Ateliéru. */
+    private fun go(link: String) {
+        val uri = Uri.parse(
+            when {
+                link.startsWith("#") -> return
+                link.startsWith("/") && !link.startsWith("//") -> BuildConfig.WEB + link
+                Uri.parse(link).scheme == null -> "${BuildConfig.WEB}${Tab.Backstage.path}/$link"
+                else -> link
+            },
+        )
+        if (uri.host == Uri.parse(BuildConfig.WEB).host && section(uri)) return
+        // Cizí text smí otevřít jen web a e-mail, ne jiné aplikace v zařízení.
+        if (uri.scheme?.lowercase() in setOf("https", "http", "mailto")) browse(uri.toString())
+    }
+
+    private val links = object : UriHandler {
+        override fun openUri(uri: String) = go(uri)
+    }
+
     private fun signIn(code: String) = app.scope.launch {
         try {
             val user = withContext(Dispatchers.IO) { app.account.finish(app.api, code).also { app.store.adopt(it.uid) } }
+            app.enter()
             app.library.say(null)
             app.session?.let { it.toast = "Přihlášený účet: ${user.artist}"; it.flush() }
         } catch (e: ApiError) {
@@ -124,7 +174,6 @@ class MainActivity : ComponentActivity() {
     /** Karta prohlížeče nad aplikací; bez prohlížeče, který ji umí, se otevře obyčejně. */
     private fun browse(url: String) {
         val tab = Intent(Intent.ACTION_VIEW, Uri.parse(url)).putExtras(Bundle().apply { putBinder("android.support.customtabs.extra.SESSION", null) })
-        // Odkazy na /atelier/platno a /atelier/kresby patří téhle aplikaci, ostatní prohlížeči.
         tab.addCategory(Intent.CATEGORY_BROWSABLE)
         try {
             startActivity(tab)
@@ -139,7 +188,11 @@ class MainActivity : ComponentActivity() {
         if (on) bars.hide(WindowInsetsCompat.Type.systemBars()) else bars.show(WindowInsetsCompat.Type.systemBars())
         // Při kreslení podle předlohy se na displej dlouho nesahá.
         if (on) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+    }
+
+    /** Ikony systémových lišt podle motivu, který se může přepnout i za běhu. */
+    private fun tint(night: Boolean) {
+        val bars = WindowCompat.getInsetsController(window, window.decorView)
         bars.isAppearanceLightStatusBars = !night
         bars.isAppearanceLightNavigationBars = !night
     }
@@ -188,5 +241,6 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         val ID = Regex("[0-9a-fA-F-]{36}")
+        val CHANNEL = Regex("\\d{15,22}")
     }
 }

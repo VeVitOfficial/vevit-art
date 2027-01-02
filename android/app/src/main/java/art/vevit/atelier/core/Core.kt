@@ -45,6 +45,9 @@ object Core {
     @JvmStatic external fun colorParse(input: String): String?
     @JvmStatic external fun colorWheel(bitmap: Bitmap, light: Double)
     @JvmStatic external fun colorPalette(bitmap: Bitmap, count: Int): String?
+
+    /** Návod v Markdownu jako JSON bloků (`jadro/src/markdown.rs`). */
+    @JvmStatic external fun markdown(source: String): String?
 }
 
 /** Neměnný snímek kresby v paměti jádra. Po použití se musí zavřít. */
