@@ -83,7 +83,11 @@ fun CommunityScreen(app: App, com: Community, onWeb: (String) -> Unit) {
             if (app.account.user?.admin == true) "Zbývá připojit bota. Postup najdeš v Komunitě na webu, po nastavení se kanály ukážou samy."
             else "Propojení s Discordem se právě připravuje. Zatím se s ostatními potkáš přímo na serveru.", color = C.now.soft,
         ) else Txt(com.error ?: "Načítám server…", color = C.now.soft)
-        app.account.user?.discord?.let { url -> Wrap { Chip("Otevřít Discord") { onWeb(url) } } }
+        val scope = rememberCoroutineScope()
+        Wrap {
+            if (!com.missing && com.error != null) Chip("Zkusit znovu") { scope.launch { com.refresh() } }
+            app.account.user?.discord?.let { url -> Chip("Otevřít Discord") { onWeb(url) } }
+        }
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth >= 700.dp
